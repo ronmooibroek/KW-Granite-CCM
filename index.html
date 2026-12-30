@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KW Granite Club — Member System (Demo)</title>
+<style>
+:root{--granite:#232a31;--granite2:#313b44;--ice:#dceef7;--ice2:#eef6fb;--blue:#14507d;--blue2:#0d3d62;--red:#c0272d;--yellow:#f2b705;--ink:#1b232b;--mut:#62707c;--line:#d9e2e9;--bg:#f4f7f9;--ok:#177245;--warn:#9a5b00;--bad:#b3261e;--r:14px;--shadow:0 2px 10px rgba(20,40,60,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.demo{background:var(--yellow);color:#4a3600;text-align:center;font-weight:700;font-size:13px;padding:7px 12px}
+.topstrip{background:var(--granite);color:#cfe0ec;font-size:13px}
+.topstrip .in{max-width:1180px;margin:auto;padding:7px 16px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+header.site{background:linear-gradient(180deg,#fff,#f2f7fa);border-bottom:3px solid var(--red);position:sticky;top:0;z-index:40;box-shadow:var(--shadow)}
+header.site .in{max-width:1180px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;cursor:pointer}
+.logo .name{font-size:24px;font-weight:850;letter-spacing:.2px;color:var(--granite);line-height:1}
+.logo .name span{color:var(--red)}
+.logo .tag{font-size:12px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav.main button{background:none;border:0;font:inherit;font-weight:650;color:var(--granite2);padding:9px 11px;border-radius:9px;cursor:pointer}
+nav.main button:hover{background:var(--ice2)}nav.main button.active{background:var(--blue);color:#fff}
+nav.main button.cta{background:var(--red);color:#fff}
+.userbar{background:var(--blue2);color:#fff}
+.userbar .in{max-width:1180px;margin:auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.userbar select{width:auto;padding:6px 8px;border-radius:8px;border:0;font:inherit}
+.userbar .sp{flex:1}
+.wrap{max-width:1180px;margin:auto;padding:20px 16px 70px}
+.hero{border-radius:20px;overflow:hidden;background:linear-gradient(120deg,var(--blue2),var(--blue) 55%,#2b7bb0);color:#fff;display:grid;grid-template-columns:1.2fr .8fr;box-shadow:var(--shadow)}
+.hero .txt{padding:38px 34px}.hero h1{font-size:40px;margin:0 0 10px;line-height:1.05}.hero p{font-size:17px;opacity:.92;max-width:34em}
+.hero .art{background:linear-gradient(180deg,#eaf5fb,#cfe7f4);display:flex;align-items:center;justify-content:center;padding:20px}
+.btn{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;display:inline-block}
+.btn:hover{background:var(--blue2)}.btn.red{background:var(--red)}.btn.sec{background:#e8eef3;color:var(--ink)}.btn.ghost{background:none;color:var(--blue);padding:6px 8px}
+.btn.danger{background:var(--bad)}.btn.small{padding:6px 10px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px}.stat{font-size:32px;font-weight:800;color:var(--blue2)}
+h2.page{font-size:28px;margin:6px 0 4px;color:var(--granite)}h3.sec{margin:24px 0 8px;color:var(--granite)}
+.muted{color:var(--mut)}.small{font-size:13px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--ice);color:var(--blue2);font-size:12px;font-weight:750}
+.pill.ok{background:#dff3e7;color:var(--ok)}.pill.bad{background:#fde3e1;color:var(--bad)}.pill.warn{background:#fff0d6;color:var(--warn)}.pill.grey{background:#e8eef3;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);background:#f7fafc}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;margin:12px 0}
+label{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #b9c6d1;border-radius:10px;background:#fff;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .narrow{flex:0 1 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:650;cursor:pointer}
+.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.notice{padding:13px 15px;border-radius:12px;background:var(--ice2);border:1px solid var(--ice);margin:12px 0}
+.notice.bad{background:#fdecea;border-color:#f5c6c2;color:#7a1712}.notice.ok{background:#e6f5ec;border-color:#bfe6cf}
+footer.site{background:var(--granite);color:#c9d6e0;margin-top:40px}
+footer.site .in{max-width:1180px;margin:auto;padding:28px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;font-size:14px}
+footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
+.modalbg{position:fixed;inset:0;background:rgba(15,25,35,.55);display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;z-index:60;overflow:auto}
+.modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 6px;font-size:20px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--granite);color:#fff;padding:12px 18px;border-radius:12px;z-index:80;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.cal{display:grid;grid-template-columns:64px repeat(7,1fr);gap:4px;font-size:12px}
+.cal .hd{font-weight:750;text-align:center;padding:6px 2px;color:var(--granite2)}
+.cal .tm{color:var(--mut);text-align:right;padding:4px 6px 0 0}
+.slot{min-height:34px;border:1px dashed #cfdde7;border-radius:7px;background:#fff;cursor:pointer;padding:3px}
+.slot:hover{background:var(--ice2)}
+.bk{border-radius:6px;padding:3px 6px;margin:2px 0;color:#fff;font-weight:650;cursor:pointer;line-height:1.25}
+.bk.league{background:var(--blue)}.bk.rental{background:#7a5aa0}.bk.practice{background:#3d8b6d}.bk.maint{background:#8a9299}.bk.event{background:var(--red)}.bk.room{background:#b07a1e}
+.daygrid{display:grid;grid-template-columns:64px repeat(9,minmax(96px,1fr));gap:4px;font-size:12px;overflow-x:auto}
+.empty{text-align:center;padding:34px 16px;color:var(--mut)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.searchbox{position:relative}.searchres{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:50;overflow:hidden}
+.searchres div{padding:10px 14px;cursor:pointer}.searchres div:hover{background:var(--ice2)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero h1{font-size:30px}.cal{grid-template-columns:44px repeat(7,minmax(74px,1fr));overflow-x:auto}nav.main{margin-left:0}}
+</style></head><body>
+<div class="demo">DEMO — proof of concept with fictional data. Nothing here is connected to club systems; payments and email are mocked.</div>
+<div class="topstrip"><div class="in"><span>99 Seagram Drive, Waterloo, Ontario N2L 3B6</span><span>Office Mon–Fri 9:00 AM – 4:00 PM · (519) 742-4281</span></div></div>
+<header class="site"><div class="in">
+<div class="logo" onclick="go('home')"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#14507d"/><circle cx="50" cy="50" r="36" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#c0272d"/><circle cx="50" cy="50" r="14" fill="#fff"/><circle cx="50" cy="50" r="6" fill="#f2b705"/></svg>
+<div><div class="name">KW <span>GRANITE</span> CLUB</div><div class="tag">Curling · Waterloo, Ontario · Est. 1927</div></div></div>
+<nav class="main" id="mainnav"></nav>
+</div></header>
+<div class="userbar"><div class="in" id="userbar"></div></div>
+<main class="wrap" id="app"></main>
+<footer class="site"><div class="in">
+<div><h4>KW Granite Club</h4>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6<br>(519) 742-4281<br>info@kwgranite.com (demo)</div>
+<div><h4>Curling</h4><a href="#" onclick="go('leagues');return false">Leagues</a><br><a href="#" onclick="go('calendar');return false">Ice Calendar</a><br><a href="#" onclick="go('events');return false">Bonspiels &amp; Events</a><br><a href="#" onclick="go('join');return false">Become a Member</a></div>
+<div><h4>Our Club</h4><a href="#" onclick="go('about');return false">About &amp; History</a><br><a href="#" onclick="go('rentals');return false">Facility Rentals</a><br><a href="#" onclick="go('proshop');return false">Pro Shop</a><br><a href="#" onclick="go('contact');return false">Contact</a></div>
+<div><h4>Demo system</h4>CCM replacement proof of concept.<br>Fictional data only.<br><a href="#" onclick="resetDemo();return false">Reset demo data</a></div>
+</div></footer>
+<div id="modal"></div><div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>"$"+Number(n||0).toFixed(2), todayStr=()=>new Date().toISOString().slice(0,10);
+const RES=["Sheet A","Sheet B","Sheet C","Sheet D","Sheet E","Sheet F","Meeting Room","Banquet Hall","Bar"];
+const ICE_RES=RES.slice(0,6);
+const isIceRes=r=>ICE_RES.includes(r);
+const LEAGUE_BLOCKS=[{day:1,start:19,end:21,label:"Monday Night Open"},{day:2,start:9,end:11,label:"Tuesday Morning Men"},{day:3,start:19,end:23,label:"Wednesday Night Men"},{day:4,start:19,end:21,label:"Thursday Night Women"},{day:6,start:12,end:17,label:"Saturday Nouveau / Out On The Ice"},{day:0,start:12,end:14,label:"Sunday Little Rocks"}];
+function seed(){
+ const first=["Alex","Blair","Casey","Devon","Emerson","Finley","Gray","Harper","Indigo","Jordan","Kai","Logan","Marley","Noor","Oakley","Parker","Quinn","Reese","Skyler","Taylor","Uma","Vale","Wren","Yael"];
+ const members=first.map((f,i)=>({id:"m"+(i+1),name:f+" Demo"+(i+1),email:f.toLowerCase()+".demo"+(i+1)+"@example.invalid",phone:"519-555-01"+String(10+i),type:i%7==6?"Social":(i%9==8?"Junior":"Adult Full"),season:"2026-27",balance:[0,0,0,42.5,0,118,0,0,15.69,0,0,260,0,0,0,73.25,0,0,0,0,31,0,0,0][i],role:i==0?"Admin":i==1?"GM":i==2?"Convenor":"Member",emergency:"Demo Contact 519-555-0199",joined:"2026-09-0"+((i%9)+1)}));
+ const leagues=[
+  {id:"l1",name:"Monday Night Open",day:"Monday",time:"7:00–9:00 PM",sheets:"A–F",convenor:"Casey Demo3",fee:180,cap:48,desc:"Open league, all experience levels. Six divisions, promotion/relegation each round."},
+  {id:"l2",name:"Wednesday Night Men",day:"Wednesday",time:"7:00 & 9:00 PM",sheets:"A–F",convenor:"Casey Demo3",fee:195,cap:96,desc:"Men's club championship league, two draws."},
+  {id:"l3",name:"Thursday Night Women",day:"Thursday",time:"7:00–9:00 PM",sheets:"A–F",convenor:"Harper Demo8",fee:180,cap:72,desc:"Women's league, friendly and competitive divisions."},
+  {id:"l4",name:"Saturday Nouveau",day:"Saturday",time:"12:30–2:30 PM",sheets:"A–F",convenor:"Jordan Demo10",fee:225,cap:72,desc:"For curlers in their first four years, with ambassadors on the ice."},
+  {id:"l5",name:"Tuesday Morning Men",day:"Tuesday",time:"9:15–11:15 AM",sheets:"A–F",convenor:"Gray Demo7",fee:150,cap:72,desc:"Daytime men's league, coffee after."},
+  {id:"l6",name:"Learn to Curl",day:"Saturday",time:"10:30 AM–12:30 PM",sheets:"A–C",convenor:"Kai Demo11",fee:225,cap:42,desc:"Six-week introduction with certified instructors. Waitlist open."}];
+ const teams=[];let tid=1;
+ leagues.slice(0,3).forEach((l,li)=>{for(let t=0;t<6;t++){const base=(li*6+t)%24;teams.push({id:"t"+(tid++),league:l.id,name:"Team "+first[base],division:t<3?"A":"B",roster:[0,1,2,3].map(k=>({member:"m"+(((base+k)%24)+1),pos:["Skip","Third","Second","Lead"][k]}))});}});
+ const games=[];let gid=1;const d0=new Date();d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+ const iso=d=>d.toISOString().slice(0,10);
+ leagues.slice(0,3).forEach((l,li)=>{const lt=teams.filter(t=>t.league===l.id);for(let w=0;w<4;w++){const d=new Date(d0);d.setDate(d.getDate()+[0,2,3][li]+w*7);for(let g=0;g<3;g++){games.push({id:"g"+(gid++),league:l.id,date:iso(d),time:"7:00 PM",sheet:"Sheet "+"ABCDEF"[g],home:lt[g].id,away:lt[5-g].id,homeScore:w<2?3+g*2:null,awayScore:w<2?6-g:null,round:1});}}});
+ const bookings=[];let bid=1;
+ const addBk=(off,start,end,res,title,type)=>{const d=new Date(d0);d.setDate(d.getDate()+off);bookings.push({id:"b"+(bid++),date:iso(d),start,end,res,title,type,by:"GM Demo"});};
+ addBk(0,19,21,"Sheet A","Monday Night Open","league");addBk(0,19,21,"Sheet B","Monday Night Open","league");addBk(0,17,19,"Sheet C","Practice — Team Alex","practice");
+ addBk(1,9,11,"Sheet A","Tuesday Morning Men","league");addBk(1,13,15,"Meeting Room","Board committee (demo)","room");
+ addBk(2,19,21,"Sheet A","Wednesday Night Men","league");addBk(2,19,21,"Sheet B","Wednesday Night Men","league");addBk(2,21,23,"Sheet A","Wednesday Night Men late draw","league");
+ addBk(3,7,9,"Sheet A","Ice maintenance","maint");addBk(3,7,9,"Sheet B","Ice maintenance","maint");addBk(3,19,21,"Sheet C","Thursday Night Women","league");
+ addBk(5,12,14,"Sheet A","Saturday Nouveau","league");addBk(5,15,17,"Sheet A","Out On The Ice","league");addBk(5,18,22,"Banquet Hall","Demo rental — birthday","rental");addBk(5,17,23,"Bar","Demo bar booking — rental","rental");
+ addBk(6,12,14,"Sheet A","Little Rocks","league");addBk(6,15,17,"Sheet D","City Hall League (demo)","league");
+ const events=[
+  {id:"e1",name:"Winterlude Bonspiel (Demo)",date:"2027-01-16",price:60,cap:32,desc:"One-day open bonspiel, lunch included.",coupon:"EARLY10",discount:10},
+  {id:"e2",name:"Family & Friends Jitney (Demo)",date:"2027-02-14",price:25,cap:48,desc:"Bring a friend, two short games, chili after.",coupon:"",discount:0},
+  {id:"e3",name:"100th Anniversary Dinner (Demo)",date:"2027-01-30",price:75,cap:10,desc:"Century celebration dinner and dance.",coupon:"MEMBER",discount:15}];
+ const registrants=[{id:"r1",event:"e1",name:"Alex Demo1",email:"alex.demo1@example.invalid",qty:4,amount:240,status:"Paid"},{id:"r2",event:"e3",name:"Blair Demo2",email:"blair.demo2@example.invalid",qty:2,amount:150,status:"Paid"},{id:"r3",event:"e3",name:"Casey Demo3",email:"casey.demo3@example.invalid",qty:8,amount:600,status:"Paid"}];
+ const charges=[{id:"c1",member:"m4",date:"2026-12-20",desc:"Bar — league night",amount:42.50},{id:"c2",member:"m6",date:"2026-12-18",desc:"Bar — bonspiel tab",amount:118},{id:"c3",member:"m9",date:"2026-12-02",desc:"Bar charge",amount:15.69},{id:"c4",member:"m12",date:"2026-11-28",desc:"House account — event",amount:260},{id:"c5",member:"m16",date:"2026-12-21",desc:"Bar — league night",amount:73.25},{id:"c6",member:"m21",date:"2026-12-22",desc:"Pro shop (demo)",amount:31}];
+ return {season:"2026-27",userId:"m1",role:"Admin",loggedIn:false,members,leagues,teams,games,bookings,events,registrants,charges,
+  registrations:members.slice(0,14).map((m,i)=>({id:"reg"+(i+1),member:m.id,type:m.type,leagues:[leagues[i%5].id],amount:993.10,tax:114.10,status:"Paid",date:"2026-09-15",conf:"KWG-2026-"+(1000+i)})),
+  spares:[{member:"m5",league:"l1",pos:"Any"},{member:"m9",league:"l2",pos:"Lead/Second"},{member:"m14",league:"l3",pos:"Third"},{member:"m18",league:"l1",pos:"Skip"}],
+  freeAgents:[{member:"m20",league:"l1",note:"Two years experience, prefer early draw"},{member:"m23",league:"l4",note:"Learn to Curl grad"}],
+  volunteers:[{member:"m7",role:"Timer — OUA (demo)"},{member:"m11",role:"Learn to Curl instructor"},{member:"m15",role:"Bonspiel kitchen"}],
+  waitlist:[{id:"w1",name:"Waitlist Demo A",email:"wait.a@example.invalid",forWhat:"Learn to Curl",date:"2026-12-10"},{id:"w2",name:"Waitlist Demo B",email:"wait.b@example.invalid",forWhat:"Learn to Curl",date:"2026-12-12"}],
+  emails:[{id:"em1",list:"Current Members",subject:"Ice schedule — holiday hours (demo)",sent:"2026-12-20",recipients:24,opens:17}],
+  templates:[{name:"Registration confirmation",body:"Thanks for registering for {season}. Confirmation {conf}."},{name:"Booking confirmation",body:"Your booking {title} on {date} is confirmed."},{name:"Payment receipt",body:"Receipt for {amount}. Thank you."}],
+  fees:{"Adult Full":879,"Social":320,"Junior":210,"Learn to Curl":225},
+  audit:[{when:"2026-12-30 09:00",who:"System",what:"Demo data seeded"}]};
+}
+const store={mem:null,get(){try{return localStorage.getItem("kwg-poc-v2")}catch(e){return this.mem}},set(v){this.mem=v;try{localStorage.setItem("kwg-poc-v2",v)}catch(e){/* sandboxed preview: keep state in memory */}}};
+let S;try{S=JSON.parse(store.get())||seed()}catch(e){S=seed()}
+if(!S||!Array.isArray(S.members)||!S.members.length)S=seed();
+let view="home",params={},calWeek=0,calMode="week",leagueTab="standings";
+const save=()=>store.set(JSON.stringify(S));
+const me=()=>S.members.find(m=>m.id===S.userId)||S.members[0];
+const mName=id=>(S.members.find(m=>m.id===id)||{}).name||id;
+const lName=id=>(S.leagues.find(l=>l.id===id)||{}).name||id;
+const tName=id=>(S.teams.find(t=>t.id===id)||{}).name||id;
+const standing=m=>m.balance<=0;
+function audit(what){S.audit.unshift({when:new Date().toISOString().slice(0,16).replace("T"," "),who:S.loggedIn?me().name+" ("+S.role+")":"Public",what});save()}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3400)}
+function modal(html){$("#modal").innerHTML='<div class="modalbg" onclick="if(event.target===this)closeModal()"><div class="modal">'+html+'</div></div>'}
+function closeModal(){$("#modal").innerHTML=""}
+function confirmBox(title,body,fn){window._cf=fn;modal("<h3>"+esc(title)+"</h3><p>"+body+"</p><div class='row'><button class='btn sec' onclick='closeModal()'>Cancel</button><button class='btn red' onclick='closeModal();window._cf()'>Confirm</button></div>")}
+function download(name,content,type,authorized){if(!authorized){denyExport(name);return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/csv"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);audit("Exported "+name)}
+const csvEsc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+function toCSV(rows){return rows.map(r=>r.map(csvEsc).join(",")).join("\n")}
+function toXLS(rows){return '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table>'+rows.map(r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("")+"</table></body></html>"}
+const can={manage:()=>S.loggedIn&&["Convenor","GM","Admin"].includes(S.role),gm:()=>S.loggedIn&&["GM","Admin"].includes(S.role),admin:()=>S.loggedIn&&S.role==="Admin",member:()=>S.loggedIn};
+// Calendar visibility (Ron, Dec 30, 2026): public/member/convenor see ice sheets only;
+// Meeting Room / Banquet Hall / Bar bookings are a GM/Admin-only facility view.
+const canSeeFacility=()=>can.gm();
+const visibleResources=()=>canSeeFacility()?RES:ICE_RES;
+const visibleBookings=()=>canSeeFacility()?S.bookings:S.bookings.filter(b=>isIceRes(b.res));
+const canSeeBooking=b=>!!b&&(canSeeFacility()||isIceRes(b.res));
+const isConvenor=()=>S.loggedIn&&S.role==="Convenor";
+const myLeagues=()=>isConvenor()?S.leagues.filter(l=>l.convenor===me().name).map(l=>l.id):[];
+const canManageLeague=id=>can.gm()||myLeagues().includes(id);
+const leagueMemberIds=id=>{const ids=new Set();S.teams.filter(t=>t.league===id).forEach(t=>t.roster.forEach(r=>ids.add(r.member)));S.spares.filter(x=>x.league===id).forEach(x=>ids.add(x.member));S.registrations.filter(r=>r.leagues.includes(id)).forEach(r=>ids.add(r.member));return ids};
+const myLeagueMemberIds=()=>{const ids=new Set();myLeagues().forEach(id=>leagueMemberIds(id).forEach(x=>ids.add(x)));return ids};
+const canSeeMember=m=>can.gm()||(S.loggedIn&&m.id===S.userId)||(isConvenor()&&myLeagueMemberIds().has(m.id));
+function denyExport(what){audit("Denied export attempt: "+what+" ("+(S.loggedIn?S.role:"Public")+")");toast("Exports are for GM/Admin, and convenors for their own league only")}
+function guardExport(ok,what){if(!ok){denyExport(what);return false}return true}
+function go(v,p){view=v;params=p||{};render();window.scrollTo(0,0)}
+</script>
+<script>
+function iceSVG(){return `<svg width="320" height="300" viewBox="0 0 320 300" role="img" aria-label="Curling sheet illustration">
+<rect x="30" y="10" width="260" height="280" rx="14" fill="#ffffff" stroke="#b9d4e6"/>
+<line x1="160" y1="10" x2="160" y2="290" stroke="#d7e6f0"/><line x1="30" y1="70" x2="290" y2="70" stroke="#c0272d" stroke-width="3"/>
+<line x1="30" y1="230" x2="290" y2="230" stroke="#c0272d" stroke-width="3"/>
+<circle cx="160" cy="70" r="46" fill="#14507d"/><circle cx="160" cy="70" r="34" fill="#fff"/><circle cx="160" cy="70" r="22" fill="#c0272d"/><circle cx="160" cy="70" r="11" fill="#fff"/><circle cx="160" cy="70" r="4" fill="#232a31"/>
+<circle cx="160" cy="230" r="46" fill="#14507d"/><circle cx="160" cy="230" r="34" fill="#fff"/><circle cx="160" cy="230" r="22" fill="#c0272d"/><circle cx="160" cy="230" r="11" fill="#fff"/><circle cx="160" cy="230" r="4" fill="#232a31"/>
+<g><ellipse cx="205" cy="150" rx="17" ry="13" fill="#9aa7b1"/><rect x="196" y="132" width="18" height="8" rx="4" fill="#c0272d"/></g>
+<g><ellipse cx="118" cy="185" rx="17" ry="13" fill="#9aa7b1"/><rect x="109" y="167" width="18" height="8" rx="4" fill="#f2b705"/></g>
+</svg>`}
+function navHTML(){
+ const items=[["home","Home"],["leagues","Curling"],["events","Club Events"],["rentals","Facility Rentals"],["about","Our Club"],["proshop","Pro Shop"]];
+ let h=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("");
+ if(S.loggedIn)h+=`<button class="${view==='dashboard'?'active':''}" onclick="go('dashboard')">My Club</button>`;
+ else h+=`<button onclick="loginBox()">Member Login</button><button class="cta" onclick="go('join')">Become a Member</button>`;
+ return h;
+}
+function userbarHTML(){
+ if(!S.loggedIn)return `<span>Members: log in for schedules, standings, spares and your account.</span><span class="sp"></span>
+ <span class="searchbox" style="min-width:220px"><input placeholder="Search members, leagues, events…" oninput="globalSearch(this.value)" style="padding:7px 10px"><span id="sres"></span></span>`;
+ const m=me();
+ return `<span><strong>${esc(m.name)}</strong> · ${esc(m.type)} · ${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Balance '+money(m.balance)+'</span>'}</span>
+ <span class="searchbox" style="min-width:220px;flex:0 1 280px"><input placeholder="Search…" oninput="globalSearch(this.value)" style="padding:7px 10px"><span id="sres"></span></span>
+ <span class="sp"></span><label style="color:#cfe0ec;margin:0">View as</label>
+ <select onchange="setRole(this.value)">${["Member","Convenor","GM","Admin"].map(r=>`<option ${S.role===r?"selected":""}>${r}</option>`).join("")}</select>
+ <button class="btn sec small" onclick="logout()">Log out</button>`;
+}
+function globalSearch(q){
+ const box=$("#sres");if(!box)return;if(!q||q.length<2){box.innerHTML="";return}
+ q=q.toLowerCase();let out=[];
+ (S.loggedIn?S.members:[]).filter(m=>m.name.toLowerCase().includes(q)).slice(0,4).forEach(m=>out.push(`<div onclick="go('member',{id:'${m.id}'})">👤 ${esc(m.name)} <span class="muted small">member</span></div>`));
+ S.leagues.filter(l=>l.name.toLowerCase().includes(q)).slice(0,4).forEach(l=>out.push(`<div onclick="go('league',{id:'${l.id}'})">🥌 ${esc(l.name)} <span class="muted small">league</span></div>`));
+ S.events.filter(e=>e.name.toLowerCase().includes(q)).slice(0,4).forEach(e=>out.push(`<div onclick="go('events')">🎟 ${esc(e.name)} <span class="muted small">event</span></div>`));
+ box.innerHTML=`<span class="searchres">${out.join("")||'<div class="muted">No matches</div>'}</span>`;
+}
+function setRole(r){S.role=r;audit("Switched role view to "+r);save();render();toast("Viewing as "+r)}
+function loginBox(){modal(`<h3>Member Login (demo)</h3><p class="muted">Pick a demo member. No password in the PoC.</p>
+<label>Member</label><select id="loginUser">${S.members.map(m=>`<option value="${m.id}">${esc(m.name)} — ${esc(m.role)}</option>`).join("")}</select>
+<div class="row" style="margin-top:16px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="doLogin()">Log in</button></div>`)}
+function doLogin(){const id=($("#loginUser")||{}).value;const m=S.members.find(x=>x.id===id)||S.members[0];S.userId=m.id;S.role=m.role||"Member";S.loggedIn=true;closeModal();go("dashboard");audit("Logged in");save();toast("Welcome, "+m.name)}
+function logout(){audit("Logged out");S.loggedIn=false;save();go("home")}
+function resetDemo(){confirmBox("Reset demo?","All demo changes will be replaced with the original seed data.",()=>{S=seed();save();go("home");toast("Demo reset")})}
+function memberMenu(){
+ if(!S.loggedIn)return "";
+ const items=[["dashboard","Dashboard"],["calendar","Ice Calendar"],["leagues","Leagues"],["members","Members"],["register","Register"],["bar","Bar Account"],["events","Events"]];
+ if(can.manage())items.push(["email","Email"]);
+ if(can.gm())items.push(["reports","Reports"]);
+ if(can.admin())items.push(["admin","Admin"],["audit","Audit Log"]);
+ return `<div class="tabs">${items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`;
+}
+function vHome(){
+ const up=S.events.slice(0,3).map(e=>`<div class="card"><span class="pill">${e.date}</span><h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> · ${seatsLeft(e)} spots left</p><button class="btn small" onclick="go('events')">Register</button></div>`).join("");
+ return `<section class="hero"><div class="txt"><span class="pill warn">100th Anniversary Season · 2026–27</span>
+ <h1>A century of curling in Waterloo.</h1><p>Six sheets, leagues for every age and ability, Learn to Curl, bonspiels, and a lounge that feels like home — in Waterloo Park since 2003, curling since 1927.</p>
+ <div class="row"><button class="btn red narrow" onclick="go('join')">Become a Member</button><button class="btn sec narrow" onclick="go('leagues')">Explore Leagues</button><button class="btn sec narrow" onclick="go('calendar')">Ice Calendar</button></div></div>
+ <div class="art">${iceSVG()}</div></section>
+ <div class="kpi">
+ <div class="card"><div class="stat">6</div><div class="muted">Sheets of ice</div></div>
+ <div class="card"><div class="stat">${S.leagues.length}</div><div class="muted">Demo leagues shown</div></div>
+ <div class="card"><div class="stat">1927</div><div class="muted">Established</div></div>
+ <div class="card"><div class="stat">99</div><div class="muted">Seagram Drive, Waterloo</div></div></div>
+ <h3 class="sec">Upcoming events</h3><div class="grid">${up}</div>
+ <div class="grid">
+ <div class="card"><h3>New to curling?</h3><p class="muted">Learn to Curl runs six weeks with certified instructors. Equipment provided — just bring clean indoor shoes.</p><button class="btn small" onclick="go('league',{id:'l6'})">Learn to Curl</button></div>
+ <div class="card"><h3>Rent the club</h3><p class="muted">Ice, banquet hall, meeting room and bar for corporate events, fundraisers and celebrations.</p><button class="btn small" onclick="go('rentals')">Facility Rentals</button></div>
+ <div class="card"><h3>League schedules</h3><p class="muted">Schedules, teams and standings live in the member area. Log in to see your games.</p><button class="btn small" onclick="${S.loggedIn?"go('leagues')":"loginBox()"}">${S.loggedIn?"My Leagues":"Member Login"}</button></div>
+ </div>
+ <div class="card"><h3>Club hours</h3><p>Office: Monday–Friday, 9:00 AM – 4:00 PM · Saturday &amp; Sunday by appointment.<br>Club hours follow the curling schedule. For appointments call (519) 742-4281.</p></div>`;
+}
+function vAbout(){return `<h2 class="page">Our Club</h2><p class="muted">The Athletic Association of Kitchener and Waterloo, operating as the KW Granite Club.</p>
+<div class="card"><h3>History</h3><p>Formed in 1927 by amalgamation of the Kitchener and Waterloo curling clubs, the Granite Club has been part of Waterloo Region sport for a century. The club moved to its present home at 99 Seagram Drive in Waterloo Park in 2003 — six sheets, a lounge overlooking the ice, banquet and meeting space.</p>
+<p class="muted">(Demo text for the PoC — final copy to come from the club.)</p></div>
+<div class="grid"><div class="card"><h3>Board &amp; staff</h3><p class="muted">President, VP Admin, VP Curling, Secretary, Treasurer and directors at large; General Manager and ice team run day-to-day operations.</p></div>
+<div class="card"><h3>Policies</h3><p class="muted">By-laws, code of conduct, practice ice and registration policies — published here in the live system from the Policy Register.</p></div>
+<div class="card"><h3>Volunteers</h3><p class="muted">${S.volunteers.length} demo volunteers signed up this season.</p><button class="btn small" onclick="volunteerBox()">Volunteer</button></div></div>`}
+function volunteerBox(){if(!S.loggedIn)return loginBox();modal(`<h3>Volunteer</h3><label>Role</label><select id="vrole"><option>Bonspiel kitchen</option><option>Timer</option><option>Learn to Curl helper</option><option>Ice crew helper</option></select>
+<div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="S.volunteers.push({member:S.userId,role:document.querySelector('#vrole').value});audit('Volunteered');save();closeModal();toast('Thanks for volunteering!');render()">Sign up</button></div>`)}
+function vRentals(){return `<h2 class="page">Facility Rentals</h2><p class="muted">Ice, banquet hall, meeting room and bar — one booking, one invoice.</p>
+<div class="grid">
+<div class="card"><h3>Ice rental</h3><p class="muted">Per sheet, per hour. Instructors and equipment available for group events.</p><p><strong>$110</strong>/sheet/hour + HST (demo rate)</p></div>
+<div class="card"><h3>Banquet Hall</h3><p class="muted">Weddings, fundraisers, corporate events overlooking the ice.</p><p><strong>$450</strong>/evening (demo rate)</p></div>
+<div class="card"><h3>Meeting Room &amp; Bar</h3><p class="muted">Board meetings to birthday parties, licensed bar service.</p><p><strong>$150</strong>/half day (demo rate)</p></div></div>
+<div class="card"><h3>Check availability</h3><p class="muted">The ice calendar shows the six sheets. For meeting room, banquet hall or bar availability, ask the GM — room and bar bookings are not shown on the member/public calendar.</p>
+<button class="btn" onclick="go('calendar')">Open Ice Calendar</button> <button class="btn sec" onclick="go('contact')">Ask about a rental</button></div>`}
+function vProshop(){return `<h2 class="page">Pro Shop</h2><p class="muted">Brooms, shoes, grippers, sliders and club apparel. (Demo catalogue.)</p>
+<div class="grid">${[["Carbon broom","$189"],["Curling shoes","$159"],["Gripper","$24"],["Slider","$32"],["Club jacket","$95"],["100th anniversary pin","$15"]].map(([n,p])=>`<div class="card"><h3>${n}</h3><p class="stat" style="font-size:22px">${p}</p><button class="btn small" onclick="toast('Demo shop — no checkout')">Add to order (demo)</button></div>`).join("")}</div>`}
+function vContact(){return `<h2 class="page">Contact</h2><div class="grid">
+<div class="card"><h3>Club</h3><p>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6<br>(519) 742-4281<br>info@kwgranite.com (demo)</p><p class="muted">Office Mon–Fri 9:00 AM – 4:00 PM</p></div>
+<div class="card"><h3>Send a message</h3><label>Name</label><input id="ctName"><label>Email</label><input id="ctEmail"><label>Message</label><textarea id="ctMsg" rows="4"></textarea>
+<button class="btn" style="margin-top:12px" onclick="audit('Contact form submitted (mock)');toast('Message sent (mock) — we reply within two business days')">Send</button></div></div>`}
+function vJoin(){return `<h2 class="page">Become a Member</h2><p class="muted">One account for leagues, spares, events and your bar tab.</p>
+<div class="grid">${Object.entries(S.fees).map(([t,f])=>`<div class="card"><h3>${esc(t)}</h3><p class="stat">${money(f)}</p><p class="muted">per season + HST (demo pricing)</p><button class="btn" onclick="go('register',{type:'${esc(t)}'})">Register</button></div>`).join("")}</div>
+<div class="notice">New curler? Start with <a href="#" onclick="go('league',{id:'l6'});return false">Learn to Curl</a> — graduates get a credit toward their first league season.</div>`}
+function vDashboard(){
+ if(!S.loggedIn)return vHome();
+ const m=me(),arrears=S.members.filter(x=>x.balance>0),myGames=S.games.filter(g=>S.teams.some(t=>(t.id===g.home||t.id===g.away)&&t.roster.some(r=>r.member===m.id))).slice(0,5);
+ let extra="";
+ if(isConvenor())extra+=`<div class="card"><h3>Convenor — your leagues</h3><p class="muted">${S.spares.filter(x=>myLeagues().includes(x.league)).length} spares listed · ${S.freeAgents.filter(x=>myLeagues().includes(x.league)).length} free agents in your leagues</p><button class="btn small" onclick="go('leagues')">Manage leagues</button></div>`;
+ if(can.gm())extra+=`<div class="card"><h3>GM</h3><p class="muted">${arrears.length} members with balances totalling ${money(arrears.reduce((a,x)=>a+x.balance,0))} · ${S.bookings.length} bookings this view</p><button class="btn small" onclick="go('reports')">Reports</button> <button class="btn small sec" onclick="go('bar')">House accounts</button></div>`;
+ if(can.admin())extra+=`<div class="card"><h3>Admin</h3><p class="muted">Season ${S.season} · ${S.members.length} demo members · ${S.audit.length} audit entries</p><button class="btn small" onclick="go('admin')">System admin</button></div>`;
+ return memberMenu()+`<h2 class="page">Welcome, ${esc(m.name.split(" ")[0])}</h2><p class="muted">Season ${S.season} · viewing as ${S.role}</p>
+ ${standing(m)?"":`<div class="notice bad">Your account has a balance of <strong>${money(m.balance)}</strong>. Members must be paid up to be in good standing (By-law 2.12(f)). <button class="btn small red" onclick="go('bar')">Pay now (mock)</button></div>`}
+ <div class="kpi"><div class="card"><div class="stat">${S.members.length}</div><div class="muted">Demo members</div></div>
+ ${can.gm()?`<div class="card"><div class="stat">${S.members.filter(standing).length}</div><div class="muted">In good standing</div></div>`:`<div class="card"><div class="stat">${S.leagues.length}</div><div class="muted">Leagues</div></div>`}
+ <div class="card"><div class="stat">${S.events.length}</div><div class="muted">Upcoming events</div></div>
+ <div class="card"><div class="stat">${money(m.balance)}</div><div class="muted">Your balance</div></div></div>
+ <div class="grid"><div class="card"><h3>Your upcoming games</h3>${myGames.length?myGames.map(g=>`<p>${g.date} · ${esc(lName(g.league))}<br><span class="muted">${esc(tName(g.home))} vs ${esc(tName(g.away))} · ${esc(g.sheet)}</span></p>`).join(""):'<p class="muted">No games scheduled for your teams yet.</p>'}</div>
+ <div class="card"><h3>Quick actions</h3><p><button class="btn small" onclick="go('calendar')">Book ice</button> <button class="btn small sec" onclick="go('register')">Register / renew</button></p>
+ <p><button class="btn small sec" onclick="go('events')">Events</button> <button class="btn small sec" onclick="go('bar')">Bar account</button></p></div>${extra}</div>`;
+}
+</script>
+<script>
+function weekStart(off){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+(off||0)*7);d.setHours(0,0,0,0);return d}
+const isoD=d=>d.toISOString().slice(0,10);
+const fmtH=h=>{const ap=h>=12?"PM":"AM";const hh=h%12===0?12:h%12;return hh+" "+ap};
+function conflict(date,start,end,res,ignoreId){return S.bookings.find(b=>b.id!==ignoreId&&b.date===date&&b.res===res&&start<b.end&&end>b.start)}
+function intrusion(date,start,end,res){
+ if(!res.startsWith("Sheet"))return null;const dow=new Date(date+"T12:00:00").getDay();
+ return LEAGUE_BLOCKS.find(b=>b.day===dow&&start<b.end&&end>b.start)||null;
+}
+function vCalendar(){
+ const ws=weekStart(calWeek),days=[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d});
+ const hours=[7,9,11,13,15,17,19,21];
+ let body="";
+ if(calMode==="week"){
+  body=`<div class="scroll" style="padding:10px"><div class="cal"><div></div>${days.map(d=>`<div class="hd">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(d.getDay()+6)%7]}<br>${d.getDate()}/${d.getMonth()+1}</div>`).join("")}
+  ${hours.map(h=>`<div class="tm">${fmtH(h)}</div>`+days.map(d=>{const ds=isoD(d);const bs=visibleBookings().filter(b=>b.date===ds&&b.start<h+2&&b.end>h);
+    return `<div class="slot" onclick="bookBox('${ds}',${h})">${bs.map(b=>`<div class="bk ${b.type}" onclick="event.stopPropagation();bookingBox('${b.id}')">${esc(b.res.replace("Sheet ",""))} · ${esc(b.title)}</div>`).join("")}</div>`}).join("")).join("")}
+  </div></div><p class="small muted">Tap an empty slot to book. Tap a booking to view, edit or cancel.</p>`;
+ }else{
+  const d=days[params.day||0],ds=isoD(d);
+  body=`<div class="tabs">${days.map((dd,i)=>`<button class="${(params.day||0)===i?'active':''}" onclick="go('calendar',{day:${i}})">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][(dd.getDay()+6)%7]} ${dd.getDate()}</button>`).join("")}</div>
+  <div class="scroll" style="padding:10px"><div class="daygrid"><div></div>${visibleResources().map(r=>`<div class="hd" style="font-weight:750;text-align:center">${r}</div>`).join("")}
+  ${hours.map(h=>`<div class="tm">${fmtH(h)}</div>`+visibleResources().map(r=>{const bs=visibleBookings().filter(b=>b.date===ds&&b.res===r&&b.start<h+2&&b.end>h);
+    return `<div class="slot" onclick="bookBox('${ds}',${h},'${r}')">${bs.map(b=>`<div class="bk ${b.type}" onclick="event.stopPropagation();bookingBox('${b.id}')">${esc(b.title)}<br>${fmtH(b.start)}–${fmtH(b.end)}</div>`).join("")}</div>`}).join("")).join("")}
+  </div></div>`;
+ }
+ const weekBookings=visibleBookings().filter(b=>days.some(d=>isoD(d)===b.date));
+ const sheetHours=weekBookings.filter(b=>b.res.startsWith("Sheet")).reduce((a,b)=>a+(b.end-b.start),0);
+ return memberMenu()+`<h2 class="page">${canSeeFacility()?"Ice &amp; Facility Calendar":"Ice Calendar"}</h2><p class="muted">${canSeeFacility()?"GM/Admin view: sheets, meeting room, banquet hall and bar. Members and the public see ice sheets only.":"Ice sheets only. Meeting room, banquet hall and bar bookings are a GM/Admin view."} Conflicts are blocked when you book — no silent double-bookings, every change logged.</p>
+ <div class="row"><span class="narrow"><button class="btn sec small" onclick="calWeek--;render()">← Prev week</button>
+ <button class="btn sec small" onclick="calWeek=0;render()">This week</button>
+ <button class="btn sec small" onclick="calWeek++;render()">Next week →</button></span>
+ <span class="narrow"><button class="btn ${calMode==='week'?'':'sec'} small" onclick="calMode='week';render()">Week</button>
+ <button class="btn ${calMode==='day'?'':'sec'} small" onclick="calMode='day';render()">Day by sheet</button></span>
+ <span class="narrow"><button class="btn small" onclick="bookBox('${todayStr()}',19)">+ New booking</button>
+ ${can.gm()?'<button class="btn sec small" onclick="icalDownload()">Download iCal</button>':""}</span></div>
+ <p class="small muted">Week of ${isoD(days[0])} · ${weekBookings.length} ${canSeeFacility()?"bookings":"ice bookings"} · ${sheetHours} sheet-hours booked (${Math.round(sheetHours/(6*7*16)*100)}% of available ice)</p>
+ ${body}
+ ${canSeeFacility()?`<h3 class="sec">Recent calendar changes</h3><div class="scroll"><table><tr><th>When</th><th>Who</th><th>Change</th></tr>
+ ${S.audit.filter(a=>/book|calendar|maintenance/i.test(a.what)).slice(0,8).map(a=>`<tr><td>${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join("")||'<tr><td colspan="3" class="muted">No changes yet this session.</td></tr>'}</table></div>`:""}`;
+}
+function bookBox(date,hour,res,editId){
+ if(!S.loggedIn)return loginBox();
+ const b=editId?S.bookings.find(x=>x.id===editId):null;
+ if(b&&!canSeeBooking(b)){audit("Denied facility-booking view ("+S.role+")");toast("Room and bar bookings are a GM/Admin view");return}
+ if(!canSeeFacility()&&res&&!isIceRes(res))res="Sheet A";
+ modal(`<h3>${b?"Edit booking":"New booking"}</h3>
+ <label>Title</label><input id="bkTitle" value="${b?esc(b.title):""}" placeholder="e.g. Practice, rental, league game">
+ <div class="row"><span><label>Date</label><input id="bkDate" type="date" value="${b?b.date:date}"></span>
+ <span><label>Resource</label><select id="bkRes">${visibleResources().map(r=>`<option ${((b?b.res:res)===r)?"selected":""}>${r}</option>`).join("")}</select></span></div>
+ <div class="row"><span><label>Start (hour, 24h)</label><input id="bkStart" type="number" min="6" max="23" value="${b?b.start:hour}"></span>
+ <span><label>End (hour, 24h)</label><input id="bkEnd" type="number" min="7" max="24" value="${b?b.end:hour+2}"></span>
+ <span><label>Type</label><select id="bkType">${[["league","League"],["practice","Practice"],["rental","Rental"],["event","Event"],["maint","Maintenance"],...(canSeeFacility()?[["room","Room"]]:[])].map(([v,l])=>`<option value="${v}" ${b&&b.type===v?"selected":""}>${l}</option>`).join("")}</select></span></div>
+ <div id="bkWarn"></div>
+ <div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+ <button class="btn" onclick="saveBooking('${editId||""}')">${b?"Save changes":"Book it"}</button></div>`);
+}
+function saveBooking(editId){
+ const title=$("#bkTitle").value.trim()||"Booking",date=$("#bkDate").value,start=+$("#bkStart").value,end=+$("#bkEnd").value,res=$("#bkRes").value,type=$("#bkType").value;
+ const existing=editId?S.bookings.find(x=>x.id===editId):null;
+ if(!canSeeFacility()&&(!isIceRes(res)||(existing&&!isIceRes(existing.res)))){audit("Denied facility-booking save ("+(S.loggedIn?S.role:"Public")+")");$("#bkWarn").innerHTML='<div class="notice bad">Room and bar bookings are a GM/Admin view. Members book ice sheets only.</div>';return}
+ if(end<=start){$("#bkWarn").innerHTML='<div class="notice bad">End time must be after start time.</div>';return}
+ const c=conflict(date,start,end,res,editId||null);
+ if(c){$("#bkWarn").innerHTML=`<div class="notice bad"><strong>Conflict blocked:</strong> ${esc(res)} is already booked ${fmtH(c.start)}–${fmtH(c.end)} for “${esc(c.title)}”. Pick another sheet or time.</div>`;return}
+ const intr=intrusion(date,start,end,res);
+ if(intr&&type!=="league"&&!window._intrOk){window._intrOk=true;$("#bkWarn").innerHTML=`<div class="notice"><strong>Heads up:</strong> this sits inside the usual <strong>${esc(intr.label)}</strong> league block (${fmtH(intr.start)}–${fmtH(intr.end)}). League ice is protected until the convenor releases it. Tap “Book it” again to book anyway (logged), or cancel.</div>`;return}
+ window._intrOk=false;
+ if(editId){const b=S.bookings.find(x=>x.id===editId);Object.assign(b,{title,date,start,end,res,type});audit(`Edited booking ${title} ${date} ${res}`)}
+ else{S.bookings.push({id:"b"+Date.now(),date,start,end,res,title,type,by:me().name});audit(`Booked ${res} ${date} ${fmtH(start)}–${fmtH(end)}: ${title}`)}
+ save();closeModal();render();toast("Booking saved");
+}
+function bookingBox(id){
+ const b=S.bookings.find(x=>x.id===id);if(!b)return;
+ if(!canSeeBooking(b)){audit("Denied facility-booking view ("+(S.loggedIn?S.role:"Public")+")");toast("Room and bar bookings are a GM/Admin view");return}
+ modal(`<h3>${esc(b.title)}</h3><p>${esc(b.res)} · ${b.date} · ${fmtH(b.start)}–${fmtH(b.end)}<br><span class="pill">${esc(b.type)}</span> <span class="muted small">booked by ${esc(b.by||"—")}</span></p>
+ <div class="row">${can.manage()?`<button class="btn sec" onclick="bookBox('${b.date}',${b.start},'${b.res}','${b.id}')">Edit</button>
+ <button class="btn danger" onclick="cancelBooking('${b.id}')">Cancel booking</button>`:""}<button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+function cancelBooking(id){const b=S.bookings.find(x=>x.id===id);if(!b||!canSeeBooking(b)||(!isIceRes(b.res)&&!canSeeFacility())){audit("Denied facility-booking cancel ("+(S.loggedIn?S.role:"Public")+")");toast("Room and bar bookings are a GM/Admin view");return}confirmBox("Cancel booking?",esc(b.title)+" · "+esc(b.res)+" · "+b.date,()=>{S.bookings=S.bookings.filter(x=>x.id!==id);audit("Cancelled booking "+b.title+" "+b.date+" "+b.res);save();render();toast("Booking cancelled")})}
+function icalDownload(){if(!guardExport(can.gm(),"calendar iCal"))return;
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KW Granite Demo//EN"];
+ S.bookings.forEach(b=>{const d=b.date.replace(/-/g,"");lines.push("BEGIN:VEVENT","UID:"+b.id+"@kwgranite.demo","DTSTART:"+d+"T"+String(b.start).padStart(2,"0")+"0000","DTEND:"+d+"T"+String(b.end).padStart(2,"0")+"0000","SUMMARY:"+b.title+" ("+b.res+")","END:VEVENT")});
+ lines.push("END:VCALENDAR");download("kw-granite-calendar.ics",lines.join("\r\n"),"text/calendar",true);toast("iCal downloaded");
+}
+function standings(leagueId){
+ const rows={};S.teams.filter(t=>t.league===leagueId).forEach(t=>rows[t.id]={team:t,w:0,l:0,t:0,pts:0,pf:0,pa:0});
+ S.games.filter(g=>g.league===leagueId&&g.homeScore!=null).forEach(g=>{const h=rows[g.home],a=rows[g.away];if(!h||!a)return;h.pf+=g.homeScore;h.pa+=g.awayScore;a.pf+=g.awayScore;a.pa+=g.homeScore;
+  if(g.homeScore>g.awayScore){h.w++;a.l++;h.pts+=2}else if(g.homeScore<g.awayScore){a.w++;h.l++;a.pts+=2}else{h.t++;a.t++;h.pts++;a.pts++}});
+ return Object.values(rows).sort((x,y)=>y.pts-x.pts||(y.pf-y.pa)-(x.pf-x.pa));
+}
+function vLeagues(){
+ return memberMenu()+`<h2 class="page">Leagues</h2><p class="muted">Schedules, teams, standings and spares — one place, always current.</p>
+ <div class="grid">${S.leagues.map(l=>{const n=S.teams.filter(t=>t.league===l.id).length;return `<div class="card"><span class="pill">${esc(l.day)} · ${esc(l.time)}</span>
+ <h3 style="margin-top:8px">${esc(l.name)}</h3><p class="muted">${esc(l.desc)}</p>
+ <p class="small">Convenor: ${esc(l.convenor)} · Sheets ${esc(l.sheets)} · ${n?n+" teams":"registration open"} · ${money(l.fee)} league fee</p>
+ <button class="btn small" onclick="go('league',{id:'${l.id}'})">View league</button>
+ <button class="btn small sec" onclick="go('register',{league:'${l.id}'})">Register</button></div>`}).join("")}</div>
+ <h3 class="sec">Free agents — looking for a team</h3><div class="scroll"><table><tr><th>Member</th><th>League</th><th>Note</th></tr>
+ ${S.freeAgents.map(f=>`<tr><td>${esc(mName(f.member))}</td><td>${esc(lName(f.league))}</td><td>${esc(f.note)}</td></tr>`).join("")}</table></div>
+ ${S.loggedIn?`<button class="btn sec small" onclick="freeAgentBox()">Add me as a free agent</button>`:""}`;
+}
+function freeAgentBox(){modal(`<h3>Free agent</h3><label>League</label><select id="faLeague">${S.leagues.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join("")}</select>
+<label>Note</label><input id="faNote" placeholder="Experience, preferred draw…">
+<div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+<button class="btn" onclick="S.freeAgents.push({member:S.userId,league:document.querySelector('#faLeague').value,note:document.querySelector('#faNote').value});audit('Added free agent');save();closeModal();render();toast('You are on the free-agent list')">Add me</button></div>`)}
+function vLeague(){
+ const l=S.leagues.find(x=>x.id===params.id)||S.leagues[0];
+ const tabs=[["standings","Standings"],["games","Games"],["teams","Teams"],["spares","Spares"]];
+ let body="";
+ if(leagueTab==="standings"){const st=standings(l.id);
+  body=st.length?`<div class="scroll"><table><tr><th>#</th><th>Team</th><th>Div</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>PF</th><th>PA</th></tr>
+  ${st.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.team.name)}</strong></td><td>${r.team.division}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td><strong>${r.pts}</strong></td><td>${r.pf}</td><td>${r.pa}</td></tr>`).join("")}</table></div>
+  <p class="small muted">Standings compute live from entered results — enter a score under Games and watch this table move.</p>`
+  :`<div class="card empty">No teams yet — registration is open.<br><button class="btn" style="margin-top:10px" onclick="go('register',{league:'${l.id}'})">Register</button></div>`;}
+ if(leagueTab==="games"){const gs=S.games.filter(g=>g.league===l.id).sort((a,b)=>a.date.localeCompare(b.date));
+  body=`${canManageLeague(l.id)?`<div class="row"><span class="narrow"><button class="btn small" onclick="generateSchedule('${l.id}')">Generate round-robin</button></span>
+  <span class="narrow"><button class="btn sec small" onclick="exportGames('${l.id}')">Export games CSV</button></span>
+  <span class="narrow"><button class="btn sec small" onclick="importGamesBox('${l.id}')">Import games CSV</button></span></div>`:""}
+  <div class="scroll"><table><tr><th>Date</th><th>Sheet</th><th>Game</th><th>Score</th>${canManageLeague(l.id)?"<th>Result</th>":""}</tr>
+  ${gs.map(g=>`<tr><td>${g.date}<br><span class="muted small">${esc(g.time)}</span></td><td>${esc(g.sheet)}</td>
+  <td>${esc(tName(g.home))} vs ${esc(tName(g.away))}</td><td>${g.homeScore==null?'<span class="pill grey">Upcoming</span>':"<strong>"+g.homeScore+" – "+g.awayScore+"</strong>"}</td>
+  ${canManageLeague(l.id)?`<td><span class="row" style="min-width:170px"><input id="hs-${g.id}" type="number" min="0" value="${g.homeScore??""}" style="padding:6px"><input id="as-${g.id}" type="number" min="0" value="${g.awayScore??""}" style="padding:6px"><button class="btn small narrow" onclick="saveResult('${g.id}')">Save</button></span></td>`:""}</tr>`).join("")||'<tr><td colspan="5" class="muted">No games yet.</td></tr>'}</table></div>`;}
+ if(leagueTab==="teams"){const ts=S.teams.filter(t=>t.league===l.id);
+  const exportBtn=canManageLeague(l.id)?`<p><button class="btn sec small" onclick="exportLeagueMembers('${l.id}')">Export league members CSV</button></p>`:"";
+  body=exportBtn+`<div class="grid">${ts.map(t=>`<div class="card"><span class="pill">Division ${t.division}</span><h3 style="margin-top:8px">${esc(t.name)}</h3>
+  ${t.roster.map(r=>`<p style="margin:4px 0"><span class="muted small">${esc(r.pos)}</span> · ${esc(mName(r.member))}</p>`).join("")}</div>`).join("")||'<div class="card empty">No teams formed yet.</div>'}</div>`;}
+ if(leagueTab==="spares"){const sp=S.spares.filter(s=>s.league===l.id);
+  body=`<div class="scroll"><table><tr><th>Spare</th><th>Positions</th><th>Contact</th><th></th></tr>
+  ${sp.map((s,i)=>`<tr><td>${esc(mName(s.member))}</td><td>${esc(s.pos)}</td><td class="small">${canManageLeague(l.id)||(S.loggedIn&&s.member===S.userId)?esc((S.members.find(m=>m.id===s.member)||{}).email||""):"—"}</td>
+  <td>${S.loggedIn&&s.member===S.userId?`<button class="btn small sec" onclick="leaveSpare('${l.id}')">Remove me</button>`:""}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">No spares listed.</td></tr>'}</table></div>
+  ${S.loggedIn?`<button class="btn small" onclick="joinSpare('${l.id}')">Add me as a spare</button>`:`<button class="btn small" onclick="loginBox()">Log in to spare</button>`}`;}
+ return memberMenu()+`<p><a href="#" onclick="go('leagues');return false">← All leagues</a></p>
+ <h2 class="page">${esc(l.name)}</h2><p class="muted">${esc(l.day)} · ${esc(l.time)} · Sheets ${esc(l.sheets)} · Convenor ${esc(l.convenor)} · ${money(l.fee)} league fee</p>
+ <p>${esc(l.desc)}</p>
+ <div class="tabs">${tabs.map(([t,label])=>`<button class="${leagueTab===t?'active':''}" onclick="leagueTab='${t}';render()">${label}</button>`).join("")}</div>${body}`;
+}
+function saveResult(gid){const g=S.games.find(x=>x.id===gid);if(!canManageLeague(g.league)){denyExport("result entry for another league");return}g.homeScore=+$("#hs-"+gid).value;g.awayScore=+$("#as-"+gid).value;
+ audit(`Result ${tName(g.home)} ${g.homeScore}–${g.awayScore} ${tName(g.away)} (${lName(g.league)})`);save();leagueTab="standings";render();toast("Result saved — standings updated")}
+function generateSchedule(leagueId){if(!guardExport(canManageLeague(leagueId),"schedule generation"))return;
+ const ts=S.teams.filter(t=>t.league===leagueId);if(ts.length<2){toast("Need at least two teams");return}
+ confirmBox("Generate round-robin?","Adds a full round-robin for "+esc(lName(leagueId))+" starting next week. Existing games stay.",()=>{
+  let arr=ts.map(t=>t.id);if(arr.length%2)arr.push(null);const n=arr.length;let added=0;const base=weekStart(1);
+  for(let round=0;round<n-1;round++){const d=new Date(base);d.setDate(d.getDate()+round*7);
+   for(let i=0;i<n/2;i++){const h=arr[i],a=arr[n-1-i];if(h&&a){S.games.push({id:"g"+Date.now()+"-"+round+"-"+i,league:leagueId,date:isoD(d),time:"7:00 PM",sheet:"Sheet "+"ABCDEF"[i%6],home:h,away:a,homeScore:null,awayScore:null,round:round+2});added++}}
+   arr.splice(1,0,arr.pop());}
+  audit("Generated round-robin for "+lName(leagueId)+" ("+added+" games)");save();render();toast(added+" games generated")});
+}
+function exportGames(leagueId){if(!guardExport(canManageLeague(leagueId),"games for "+lName(leagueId)))return;const rows=[["Date","Time","Sheet","Home","Away","Home score","Away score"],
+ ...S.games.filter(g=>g.league===leagueId).map(g=>[g.date,g.time,g.sheet,tName(g.home),tName(g.away),g.homeScore??"",g.awayScore??""])];
+ download(lName(leagueId).replace(/\W+/g,"-")+"-games.csv",toCSV(rows),"text/csv",true);toast("Games CSV downloaded")}
+function exportLeagueMembers(leagueId){if(!guardExport(canManageLeague(leagueId),"members for "+lName(leagueId)))return;
+ const ids=leagueMemberIds(leagueId);const rows=[["Name","Email","Phone","Type","Balance","Standing"],...S.members.filter(m=>ids.has(m.id)).map(m=>[m.name,m.email,m.phone,m.type,m.balance,standing(m)?"Good":"Not good"])];
+ download(lName(leagueId).replace(/\W+/g,"-")+"-members.csv",toCSV(rows),"text/csv",true);toast("League members CSV downloaded")}
+function importGamesBox(leagueId){if(!guardExport(canManageLeague(leagueId),"games import"))return;modal(`<h3>Import games (CSV)</h3><p class="muted small">One game per line: <code>YYYY-MM-DD,Sheet A,Team Home,Team Away</code>. Team names must match existing teams.</p>
+<textarea id="impCsv" rows="6" placeholder="2027-01-11,Sheet A,Team Alex,Team Blair"></textarea>
+<div class="row" style="margin-top:12px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="importGames('${leagueId}')">Import</button></div>`)}
+function importGames(leagueId){if(!guardExport(canManageLeague(leagueId),"games import"))return;let added=0,skipped=0;
+ $("#impCsv").value.split("\n").map(s=>s.trim()).filter(Boolean).forEach(line=>{const[date,sheet,home,away]=line.split(",").map(s=>(s||"").trim());
+  const h=S.teams.find(t=>t.league===leagueId&&t.name===home),a=S.teams.find(t=>t.league===leagueId&&t.name===away);
+  if(date&&h&&a){S.games.push({id:"g"+Date.now()+added,league:leagueId,date,time:"7:00 PM",sheet:sheet||"Sheet A",home:h.id,away:a.id,homeScore:null,awayScore:null,round:1});added++}else skipped++});
+ audit("Imported "+added+" games into "+lName(leagueId));save();closeModal();render();toast(added+" imported, "+skipped+" skipped")}
+function joinSpare(leagueId){if(S.spares.some(s=>s.member===S.userId&&s.league===leagueId)){toast("You are already listed");return}
+ S.spares.push({member:S.userId,league:leagueId,pos:"Any"});audit("Joined spares for "+lName(leagueId));save();render();toast("Added to spares")}
+function leaveSpare(leagueId){S.spares=S.spares.filter(s=>!(s.member===S.userId&&s.league===leagueId));audit("Left spares for "+lName(leagueId));save();render()}
+</script>
+<script>
+function vMembers(){
+ if(!S.loggedIn)return `<div class="card empty">Member directory is for members. <button class="btn small" onclick="loginBox()">Member Login</button></div>`;
+ const q=(params.q||"").toLowerCase(),f=params.f||"all";
+ const scoped=isConvenor()?S.members.filter(m=>myLeagueMemberIds().has(m.id)):S.members;
+ const showStanding=m=>canSeeMember(m);
+ let list=scoped.filter(m=>(!q||m.name.toLowerCase().includes(q)||(showStanding(m)&&m.email.includes(q)))&&(f==="all"||(f==="good"&&can.gm()&&standing(m))||(f==="owing"&&can.gm()&&!standing(m))||m.type===f));
+ const canExport=can.gm()||isConvenor();
+ const wait=S.waitlist.filter(w=>can.gm()||(isConvenor()&&myLeagues().some(id=>lName(id)===w.forWhat)));
+ return memberMenu()+`<h2 class="page">Members</h2><p class="muted">${can.gm()?"Minimal profile by design. Good standing follows the balance — paid up means good standing (By-law 2.12(f)).":isConvenor()?"Members in your league(s). Standing and exports are scoped to your league.":"Member directory. Balances and standing are private — you can see your own on your account."}</p>
+ <div class="row"><span><input placeholder="Search name…" value="${esc(params.q||"")}" oninput="params.q=this.value;render();const i=document.querySelector('input[placeholder^=Search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></span>
+ <span class="narrow"><select onchange="params.f=this.value;render()">${[["all","Everyone"],...(can.gm()?[["good","Good standing"],["owing","With balance"]]:[]),["Adult Full","Adult Full"],["Social","Social"],["Junior","Junior"]].map(([v,l])=>`<option value="${v}" ${f===v?"selected":""}>${l}</option>`).join("")}</select></span>
+ ${canExport?`<span class="narrow"><button class="btn sec small" onclick="exportMembers()">${isConvenor()?"Export my league members CSV":"Export CSV"}</button></span>`:""}</div>
+ <div class="scroll"><table><tr><th>Member</th><th>Type</th>${can.gm()||isConvenor()?"<th>Balance</th><th>Standing</th>":""}</tr>
+ ${list.map(m=>`<tr><td><a href="#" onclick="go('member',{id:'${m.id}'});return false"><strong>${esc(m.name)}</strong></a>${showStanding(m)?`<br><span class="muted small">${esc(m.email)}</span>`:""}</td>
+ <td>${esc(m.type)}</td>${can.gm()||isConvenor()?(showStanding(m)?`<td>${money(m.balance)}</td><td>${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Not in good standing</span>'}</td>`:"<td>—</td><td>—</td>"):""}</tr>`).join("")||'<tr><td colspan="4" class="empty">No members match.</td></tr>'}</table></div>
+ ${can.gm()||isConvenor()?`<h3 class="sec">Waitlist</h3><div class="scroll"><table><tr><th>Name</th><th>For</th><th>Since</th><th></th></tr>
+ ${wait.map(w=>`<tr><td>${esc(w.name)}<br><span class="muted small">${esc(w.email)}</span></td><td>${esc(w.forWhat)}</td><td>${w.date}</td>
+ <td><button class="btn small" onclick="promoteWaitlist('${w.id}')">Offer spot</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Waitlist empty.</td></tr>'}</table></div>`:""}`;
+}
+function exportMembers(){if(!guardExport(can.gm()||isConvenor(),"member directory"))return;
+ const pool=isConvenor()?S.members.filter(m=>myLeagueMemberIds().has(m.id)):S.members;
+ download(isConvenor()?"my-league-members.csv":"members.csv",toCSV([["Name","Email","Phone","Type","Role","Balance","Standing"],
+ ...pool.map(m=>[m.name,m.email,m.phone,m.type,m.role,m.balance,standing(m)?"Good":"Not good"])]),"text/csv",true);toast("Members CSV downloaded")}
+function promoteWaitlist(id){const w=S.waitlist.find(x=>x.id===id);if(!(can.gm()||(isConvenor()&&myLeagues().some(lid=>lName(lid)===w.forWhat)))){denyExport("waitlist offer");return}S.waitlist=S.waitlist.filter(x=>x.id!==id);
+ audit("Offered waitlist spot to "+w.name+" ("+w.forWhat+") — mock email sent");save();render();toast("Spot offered to "+w.name+" (mock email)")}
+function vMember(){
+ if(!S.loggedIn)return `<div class="card empty">Member details are for members. <button class="btn small" onclick="loginBox()">Member Login</button></div>`;
+ const m=S.members.find(x=>x.id===params.id)||me();const mine=m.id===S.userId;const see=canSeeMember(m);
+ const regs=S.registrations.filter(r=>r.member===m.id),chs=S.charges.filter(c=>c.member===m.id);
+ return memberMenu()+`<p><a href="#" onclick="go('members');return false">← Members</a></p>
+ <h2 class="page">${esc(m.name)}</h2><p>${see?(standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Not in good standing — balance '+money(m.balance)+'</span>'):""}
+ <span class="pill">${esc(m.type)}</span>${see?` <span class="pill grey">${esc(m.role)}</span>`:""}</p>
+ <div class="grid"><div class="card"><h3>Profile</h3>
+ <label>Name</label><input id="pfName" value="${esc(m.name)}" ${mine||can.gm()?"":"disabled"}>
+ <label>Email</label><input id="pfEmail" value="${see?esc(m.email):"—"}" ${mine||can.gm()?"":"disabled"}>
+ <label>Phone</label><input id="pfPhone" value="${see?esc(m.phone):"—"}" ${mine||can.gm()?"":"disabled"}>
+ <label>Emergency contact</label><input id="pfEmerg" value="${see?esc(m.emergency):"—"}" ${mine||can.gm()?"":"disabled"}>
+ ${mine||can.gm()?`<button class="btn" style="margin-top:12px" onclick="saveProfile('${m.id}')">Save profile</button>`:""}</div>
+ ${see?`<div class="card"><h3>Account</h3><p class="stat">${money(m.balance)}</p><p class="muted">House account balance</p>
+ ${chs.length?chs.map(c=>`<p class="small">${c.date} · ${esc(c.desc)} · <strong>${money(c.amount)}</strong></p>`).join(""):'<p class="muted">No charges.</p>'}
+ <button class="btn small" onclick="go('bar',{member:'${m.id}'})">House account</button></div>`:`<div class="card"><h3>Account</h3><p class="muted">Balances and standing are private.</p></div>`}
+ <div class="card"><h3>Registrations</h3>${!see?'<p class="muted">Registration details are private.</p>':regs.length?regs.map(r=>`<p>${esc(r.type)} · ${r.leagues.map(lName).join(", ")}<br><span class="muted small">${r.conf} · ${money(r.amount)} · ${esc(r.status)}</span>
+ ${can.gm()&&r.status==="Paid"?` <button class="btn small sec" onclick="refundReg('${r.id}')">Refund (mock)</button>`:""}</p>`).join(""):'<p class="muted">No registrations this season.</p>'}
+ <button class="btn small" onclick="go('register')">Register / renew</button></div></div>`;
+}
+function saveProfile(id){const m=S.members.find(x=>x.id===id);if(!(can.gm()||(S.loggedIn&&id===S.userId))){denyExport("profile edit");return}m.name=$("#pfName").value;m.email=$("#pfEmail").value;m.phone=$("#pfPhone").value;m.emergency=$("#pfEmerg").value;
+ audit("Updated profile for "+m.name);save();render();toast("Profile saved")}
+function refundReg(id){const r=S.registrations.find(x=>x.id===id);confirmBox("Refund registration?","Mock Stripe refund of "+money(r.amount)+" for "+r.conf+".",()=>{
+ r.status="Refunded";audit("Refunded "+r.conf+" "+money(r.amount)+" (mock Stripe)");save();render();toast("Refund issued (mock)")})}
+let regSel={type:"Adult Full",leagues:[]};
+function vRegister(){
+ if(params.type)regSel.type=params.type;if(params.league&&!regSel.leagues.includes(params.league))regSel.leagues.push(params.league);
+ const fee=S.fees[regSel.type]||0,leagueFees=regSel.leagues.reduce((a,id)=>a+(S.leagues.find(l=>l.id===id)||{fee:0}).fee,0);
+ const sub=fee+leagueFees,tax=sub*0.13,total=sub+tax;
+ return memberMenu()+`<h2 class="page">Register — ${S.season}</h2><p class="muted">Membership plus leagues, one checkout. Payment is a labelled mock Stripe screen in this PoC.</p>
+ <div class="grid"><div class="card"><h3>1 · Membership</h3>
+ ${Object.entries(S.fees).map(([t,f])=>`<label style="color:var(--ink)"><input type="radio" name="rtype" style="width:auto" ${regSel.type===t?"checked":""} onchange="regSel.type='${esc(t)}';render()"> ${esc(t)} — ${money(f)}</label>`).join("")}
+ <h3 style="margin-top:18px">2 · Leagues</h3>
+ ${S.leagues.map(l=>`<label style="color:var(--ink)"><input type="checkbox" style="width:auto" ${regSel.leagues.includes(l.id)?"checked":""} onchange="toggleLeague('${l.id}',this.checked)"> ${esc(l.name)} <span class="muted small">${esc(l.day)} · ${money(l.fee)}</span></label>`).join("")}
+ </div>
+ <div class="card"><h3>3 · Summary</h3>
+ <p>${esc(regSel.type)} membership <span style="float:right">${money(fee)}</span></p>
+ ${regSel.leagues.map(id=>`<p>${esc(lName(id))} <span style="float:right">${money(S.leagues.find(l=>l.id===id).fee)}</span></p>`).join("")}
+ <p class="muted">Subtotal <span style="float:right">${money(sub)}</span><br>HST 13% <span style="float:right">${money(tax)}</span></p>
+ <p style="font-size:20px"><strong>Total <span style="float:right">${money(total)}</span></strong></p>
+ <button class="btn red" style="width:100%" onclick="stripeBox(${total.toFixed(2)},'registration')">Pay with Stripe (mock)</button>
+ <p class="small muted">Offline payment (cheque/cash at office) is recorded by staff in the live system.</p>
+ <button class="btn sec" style="width:100%" onclick="joinWaitlistBox()">Join a waitlist instead</button></div></div>`;
+}
+function toggleLeague(id,on){regSel.leagues=on?[...new Set([...regSel.leagues,id])]:regSel.leagues.filter(x=>x!==id);render()}
+function joinWaitlistBox(){modal(`<h3>Join waitlist</h3><label>Name</label><input id="wlName" value="${S.loggedIn?esc(me().name):""}">
+<label>Email</label><input id="wlEmail" value="${S.loggedIn?esc(me().email):""}">
+<label>For</label><select id="wlFor">${S.leagues.map(l=>`<option>${esc(l.name)}</option>`).join("")}</select>
+<div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+<button class="btn" onclick="S.waitlist.push({id:'w'+Date.now(),name:document.querySelector('#wlName').value,email:document.querySelector('#wlEmail').value,forWhat:document.querySelector('#wlFor').value,date:todayStr()});audit('Joined waitlist');save();closeModal();toast('On the waitlist — we email when a spot opens')">Join waitlist</button></div>`)}
+function stripeBox(amount,kind,ref){
+ window._pay={amount,kind,ref};
+ modal(`<h3>Stripe checkout <span class="pill warn">MOCK</span></h3><p class="muted">Demo only — no card is charged. In the live system this is Stripe's hosted checkout; the club never sees card numbers.</p>
+ <p style="font-size:22px"><strong>${money(amount)}</strong></p>
+ <label>Card number</label><input value="4242 4242 4242 4242" readonly>
+ <div class="row"><span><label>Expiry</label><input value="12 / 28" readonly></span><span><label>CVC</label><input value="424" readonly></span></div>
+ <div class="row" style="margin-top:16px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+ <button class="btn" onclick="completePay()">Pay ${money(amount)} (mock)</button></div>`);
+}
+function completePay(){
+ const{amount,kind,ref}=window._pay;closeModal();
+ if(kind==="registration"){
+  if(!S.loggedIn){S.loggedIn=true}
+  const conf="KWG-2026-"+Math.floor(1000+Math.random()*9000);
+  const sub=amount/1.13;
+  S.registrations.unshift({id:"reg"+Date.now(),member:S.userId,type:regSel.type,leagues:[...regSel.leagues],amount,tax:amount-sub,status:"Paid",date:todayStr(),conf});
+  audit("Registration paid "+money(amount)+" "+conf+" (mock Stripe); confirmation email mocked");
+  save();modal(`<h3>You're registered 🎉</h3><p>Confirmation <strong>${conf}</strong><br>${esc(regSel.type)}${regSel.leagues.length?" · "+regSel.leagues.map(lName).join(", "):""}<br>Total paid ${money(amount)} (mock)</p>
+  <p class="muted small">Confirmation email and receipt sent (mock). See you on the ice.</p>
+  <button class="btn" onclick="closeModal();go('dashboard')">Go to my dashboard</button>`);regSel.leagues=[];
+ }else if(kind==="bar"){
+  const m=S.members.find(x=>x.id===ref);m.balance=0;S.charges=S.charges.filter(c=>c.member!==ref);
+  audit("House account paid "+money(amount)+" for "+m.name+" (mock Stripe) — good standing restored");save();render();toast("Paid — "+m.name+" is back in good standing");
+ }else if(kind==="event"){
+  const r=S.registrants.find(x=>x.id===ref);if(r)r.status="Paid";
+  audit("Event registration paid "+money(amount)+" (mock Stripe)");save();render();toast("Registered — see you there!");
+ }
+}
+function vBar(){
+ if(!S.loggedIn)return memberMenu()+`<div class="card empty">Log in to see your bar account.</div>`;
+ const sel=can.gm()?(params.member||S.userId):S.userId,m=S.members.find(x=>x.id===sel)||me();
+ const chs=S.charges.filter(c=>c.member===m.id);
+ const owing=S.members.filter(x=>x.balance>0);
+ const aging=d=>{const days=Math.floor((Date.now()-new Date(d))/864e5);return days>60?"60+ days":days>30?"31–60 days":"0–30 days"};
+ return memberMenu()+`<h2 class="page">Bar &amp; House Accounts</h2><p class="muted">Charge to your account at the bar; statements monthly; balance paid = good standing.</p>
+ ${can.gm()?`<div class="row"><span><label>Member</label><select onchange="go('bar',{member:this.value})">${S.members.map(x=>`<option value="${x.id}" ${x.id===m.id?"selected":""}>${esc(x.name)} — ${money(x.balance)}</option>`).join("")}</select></span></div>`:""}
+ <div class="grid"><div class="card"><h3>${esc(m.name)}</h3><p class="stat">${money(m.balance)}</p>
+ <p>${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Not in good standing</span>'}</p>
+ ${chs.length?`<div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Amount</th><th>Age</th></tr>
+ ${chs.map(c=>`<tr><td>${c.date}</td><td>${esc(c.desc)}</td><td>${money(c.amount)}</td><td>${aging(c.date)}</td></tr>`).join("")}</table></div>`:'<p class="muted">No outstanding charges.</p>'}
+ ${m.balance>0&&(can.gm()||m.id===S.userId)?`<button class="btn red" onclick="stripeBox(${m.balance},'bar','${m.id}')">Pay ${money(m.balance)} (mock Stripe)</button>`:""}
+ <button class="btn sec" onclick="statementBox('${m.id}')">View statement</button></div>
+ <div class="card"><h3>Charge to account</h3>${can.gm()?`<label>Description</label><input id="chDesc" placeholder="Bar — league night">
+ <label>Amount</label><input id="chAmt" type="number" step="0.01" min="0">
+ <button class="btn" style="margin-top:12px" onclick="addCharge('${m.id}')">Add charge</button>
+ <p class="small muted">GM/Admin only in this view — bar staff role in the live system.</p>`:'<p class="muted">Charging is done by bar staff.</p>'}
+ ${can.gm()?`<h3 style="margin-top:18px">Statements run</h3><p class="muted small">${owing.length} members owing ${money(owing.reduce((a,x)=>a+x.balance,0))} in total.</p>
+ <button class="btn sec small" onclick="statementsRun()">Email statements (mock)</button>`:""}</div></div>
+ ${can.gm()?`<h3 class="sec">Arrears</h3><div class="scroll"><table><tr><th>Member</th><th>Balance</th><th>Oldest charge</th><th>Age</th></tr>
+ ${owing.map(x=>{const oldest=S.charges.filter(c=>c.member===x.id).sort((a,b)=>a.date.localeCompare(b.date))[0];return `<tr><td><a href="#" onclick="go('bar',{member:'${x.id}'});return false">${esc(x.name)}</a></td><td>${money(x.balance)}</td><td>${oldest?oldest.date:"—"}</td><td>${oldest?aging(oldest.date):"—"}</td></tr>`}).join("")||'<tr><td colspan="4" class="muted">Nobody owing. 🎉</td></tr>'}</table></div>`:""}`;
+}
+function addCharge(memberId){if(!can.gm()){denyExport("house-account charge");return}const desc=$("#chDesc").value.trim()||"Bar charge",amt=parseFloat($("#chAmt").value);
+ if(!(amt>0)){toast("Enter an amount");return}
+ const m=S.members.find(x=>x.id===memberId);m.balance=+(m.balance+amt).toFixed(2);
+ S.charges.unshift({id:"c"+Date.now(),member:memberId,date:todayStr(),desc,amount:amt});
+ audit("Charged "+money(amt)+" to "+m.name+": "+desc);save();render();toast("Charged "+money(amt)+" to "+m.name)}
+function statementBox(memberId){if(!(can.gm()||(S.loggedIn&&memberId===S.userId))){denyExport('statement');return}const m=S.members.find(x=>x.id===memberId),chs=S.charges.filter(c=>c.member===memberId);
+ modal(`<h3>Statement — ${esc(m.name)}</h3><p class="muted small">KW Granite Club · ${todayStr()} · demo</p>
+ ${chs.map(c=>`<p>${c.date} · ${esc(c.desc)} <span style="float:right">${money(c.amount)}</span></p>`).join("")||"<p>No charges.</p>"}
+ <p style="font-size:18px"><strong>Balance due <span style="float:right">${money(m.balance)}</span></strong></p>
+ <div class="row"><button class="btn sec" onclick="closeModal()">Close</button>
+ ${can.gm()?`<button class="btn" onclick="exportStatement('${m.id}')">Download CSV</button>`:""}</div>`)}
+function exportStatement(memberId){if(!guardExport(can.gm(),"statement CSV"))return;const chs=S.charges.filter(c=>c.member===memberId);
+ download("statement-"+memberId+".csv",toCSV([["Date","Description","Amount"],...chs.map(c=>[c.date,c.desc,c.amount])]),"text/csv",true);toast("Statement CSV downloaded")}
+function statementsRun(){if(!can.gm()){denyExport("statements run");return}const n=S.members.filter(x=>x.balance>0).length;audit("Statements run emailed to "+n+" members (mock)");save();toast("Statements emailed to "+n+" members (mock)")}
+function seatsLeft(e){return Math.max(0,e.cap-S.registrants.filter(r=>r.event===e.id&&r.status!=="Waitlist").reduce((a,r)=>a+r.qty,0))}
+function vEvents(){
+ return memberMenu()+`<h2 class="page">Bonspiels &amp; Events</h2><p class="muted">Register and pay in one flow; waitlist when full.</p>
+ ${can.gm()?`<button class="btn small" onclick="eventBox()">+ New event</button>`:""}
+ <div class="grid">${S.events.map(e=>{const left=seatsLeft(e);return `<div class="card"><span class="pill">${e.date}</span> ${left?`<span class="pill ok">${left} spots left</span>`:'<span class="pill bad">Full — waitlist</span>'}
+ <h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> per person${e.coupon?` · coupon <code>${esc(e.coupon)}</code> saves ${e.discount}% (demo)`:""}</p>
+ <button class="btn small" onclick="eventRegBox('${e.id}')">${left?"Register":"Join waitlist"}</button>
+ ${can.gm()?`<button class="btn small sec" onclick="eventBox('${e.id}')">Edit</button>
+ <button class="btn small sec" onclick="exportRegistrants('${e.id}','csv')">Registrants CSV</button>
+ <button class="btn small sec" onclick="exportRegistrants('${e.id}','xls')">XLS</button>`:""}</div>`}).join("")}</div>
+ ${can.gm()?`<h3 class="sec">Registrants</h3><div class="scroll"><table><tr><th>Event</th><th>Name</th><th>Qty</th><th>Amount</th><th>Status</th></tr>
+ ${S.registrants.map(r=>`<tr><td>${esc((S.events.find(e=>e.id===r.event)||{}).name||"")}</td><td>${esc(r.name)}</td><td>${r.qty}</td><td>${money(r.amount)}</td><td><span class="pill ${r.status==="Paid"?"ok":r.status==="Waitlist"?"warn":"grey"}">${esc(r.status)}</span></td></tr>`).join("")}</table></div>`:""}`;
+}
+function eventBox(id){const e=id?S.events.find(x=>x.id===id):null;
+ modal(`<h3>${e?"Edit event":"New event"}</h3><label>Name</label><input id="evName" value="${e?esc(e.name):""}">
+ <div class="row"><span><label>Date</label><input id="evDate" type="date" value="${e?e.date:todayStr()}"></span>
+ <span><label>Price</label><input id="evPrice" type="number" value="${e?e.price:40}"></span>
+ <span><label>Capacity</label><input id="evCap" type="number" value="${e?e.cap:32}"></span></div>
+ <label>Description</label><textarea id="evDesc" rows="3">${e?esc(e.desc):""}</textarea>
+ <div class="row"><span><label>Coupon code</label><input id="evCoupon" value="${e?esc(e.coupon):""}"></span>
+ <span><label>Discount %</label><input id="evDisc" type="number" value="${e?e.discount:0}"></span></div>
+ <div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+ <button class="btn" onclick="saveEvent('${id||""}')">Save event</button></div>`)}
+function saveEvent(id){if(!can.gm()){denyExport("event edit");return}const data={name:$("#evName").value,date:$("#evDate").value,price:+$("#evPrice").value,cap:+$("#evCap").value,desc:$("#evDesc").value,coupon:$("#evCoupon").value.trim(),discount:+$("#evDisc").value};
+ if(id)Object.assign(S.events.find(x=>x.id===id),data);else S.events.push({id:"e"+Date.now(),...data});
+ audit((id?"Edited":"Created")+" event "+data.name);save();closeModal();render();toast("Event saved")}
+function eventRegBox(id){const e=S.events.find(x=>x.id===id);
+ modal(`<h3>${esc(e.name)}</h3><p class="muted">${e.date} · ${money(e.price)} per person · ${seatsLeft(e)} spots left</p>
+ <label>Name</label><input id="erName" value="${S.loggedIn?esc(me().name):""}">
+ <label>Email</label><input id="erEmail" value="${S.loggedIn?esc(me().email):""}">
+ <div class="row"><span><label>People</label><input id="erQty" type="number" min="1" value="1"></span>
+ <span><label>Coupon</label><input id="erCoupon" placeholder="Optional"></span></div>
+ <div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+ <button class="btn" onclick="eventReg('${id}')">Continue</button></div>`)}
+function eventReg(id){const e=S.events.find(x=>x.id===id),qty=Math.max(1,+$("#erQty").value||1);
+ let amount=e.price*qty;const code=$("#erCoupon").value.trim();
+ if(code&&e.coupon&&code.toUpperCase()===e.coupon.toUpperCase())amount=+(amount*(1-e.discount/100)).toFixed(2);
+ const full=qty>seatsLeft(e);
+ const r={id:"r"+Date.now(),event:id,name:$("#erName").value,email:$("#erEmail").value,qty,amount,status:full?"Waitlist":"Pending"};
+ S.registrants.unshift(r);audit("Event registration "+e.name+" x"+qty+" "+money(amount)+(full?" (waitlist)":""));save();closeModal();
+ if(full){render();toast("Event full — you're on the waitlist");return}
+ stripeBox(amount,"event",r.id)}
+function exportRegistrants(eventId,kind){if(!guardExport(can.gm(),"event registrants"))return;const e=S.events.find(x=>x.id===eventId);
+ const rows=[["Event","Name","Email","Qty","Amount","Status"],...S.registrants.filter(r=>r.event===eventId).map(r=>[e.name,r.name,r.email,r.qty,r.amount,r.status])];
+ if(kind==="xls")download("registrants.xls",toXLS(rows),"application/vnd.ms-excel",true);else download("registrants.csv",toCSV(rows),"text/csv",true);
+ toast("Registrants exported")}
+</script>
+<script>
+function emailLists(){
+ if(isConvenor())return S.leagues.filter(l=>myLeagues().includes(l.id)).map(l=>[l.name,leagueMemberIds(l.id).size]);
+ const lists=[["Current Members",S.members.length],["All Members (incl. past)",S.members.length+6],
+ ["In good standing",S.members.filter(standing).length],["With balance owing",S.members.filter(m=>!standing(m)).length],
+ ["Volunteers",S.volunteers.length],["Spares",new Set(S.spares.map(s=>s.member)).size],["Free agents",S.freeAgents.length]];
+ S.leagues.forEach(l=>lists.push([l.name,S.registrations.filter(r=>r.leagues.includes(l.id)).length]));
+ return lists;
+}
+function vEmail(){
+ if(!can.manage())return memberMenu()+`<div class="card empty">Email is for convenors, GM and admin. Switch role above to try it.</div>`;
+ return memberMenu()+`<h2 class="page">Email</h2><p class="muted">Lists build themselves from membership data — no stale exports, no sync to break. Sending is mocked.</p>
+ <div class="grid"><div class="card"><h3>Lists (auto-derived)</h3>
+ ${emailLists().map(([n,c])=>`<p>${esc(n)} <span class="pill" style="float:right">${c}</span></p>`).join("")}</div>
+ <div class="card"><h3>Compose</h3><label>List</label><select id="emList">${emailLists().map(([n])=>`<option>${esc(n)}</option>`).join("")}</select>
+ <label>Subject</label><input id="emSubj" placeholder="e.g. Ice schedule update">
+ <label>Message</label><textarea id="emBody" rows="5" placeholder="Write like you'd talk…"></textarea>
+ <button class="btn" style="margin-top:12px" onclick="sendEmail()">Send (mock)</button></div></div>
+ <h3 class="sec">Sent campaigns</h3><div class="scroll"><table><tr><th>Sent</th><th>List</th><th>Subject</th><th>Recipients</th><th>Opens</th></tr>
+ ${S.emails.map(e=>`<tr><td>${e.sent}</td><td>${esc(e.list)}</td><td>${esc(e.subject)}</td><td>${e.recipients}</td><td>${e.opens} (${e.recipients?Math.round(e.opens/e.recipients*100):0}%)</td></tr>`).join("")}</table></div>
+ <h3 class="sec">Templates</h3><div class="grid">${S.templates.map((t,i)=>`<div class="card"><h3>${esc(t.name)}</h3><p class="muted small">${esc(t.body)}</p>
+ <button class="btn small sec" onclick="editTemplate(${i})">Edit</button></div>`).join("")}</div>`;
+}
+function sendEmail(){if(!can.manage()){denyExport("email send");return}const list=$("#emList").value,subj=$("#emSubj").value.trim()||"(no subject)";
+ const count=(emailLists().find(([n])=>n===list)||[0,0])[1];
+ S.emails.unshift({id:"em"+Date.now(),list,subject:subj,sent:todayStr(),recipients:count,opens:0});
+ audit("Email sent (mock) to "+list+": "+subj);save();render();toast("Sent to "+count+" people (mock)")}
+function editTemplate(i){const t=S.templates[i];modal(`<h3>${esc(t.name)}</h3><label>Template</label><textarea id="tplBody" rows="5">${esc(t.body)}</textarea>
+ <div class="row" style="margin-top:12px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+ <button class="btn" onclick="S.templates[${i}].body=document.querySelector('#tplBody').value;audit('Edited template ${esc(t.name)}');save();closeModal();render();toast('Template saved')">Save</button></div>`)}
+function vReports(){
+ if(!can.gm())return memberMenu()+`<div class="card empty">Reports are for GM and admin. Switch role above to try it.</div>`;
+ const paid=S.registrations.filter(r=>r.status==="Paid"),revenue=paid.reduce((a,r)=>a+r.amount,0);
+ const owing=S.members.filter(m=>m.balance>0);
+ const byType={};S.members.forEach(m=>byType[m.type]=(byType[m.type]||0)+1);
+ const sheetHours=S.bookings.filter(b=>b.res.startsWith("Sheet")).reduce((a,b)=>a+(b.end-b.start),0);
+ return memberMenu()+`<h2 class="page">Reports</h2><p class="muted">Every list exports to CSV. Numbers below are live from demo data.</p>
+ <div class="kpi"><div class="card"><div class="stat">${money(revenue)}</div><div class="muted">Registration revenue (paid)</div></div>
+ <div class="card"><div class="stat">${paid.length}</div><div class="muted">Paid registrations</div></div>
+ <div class="card"><div class="stat">${money(owing.reduce((a,m)=>a+m.balance,0))}</div><div class="muted">Arrears (${owing.length} members)</div></div>
+ <div class="card"><div class="stat">${sheetHours}h</div><div class="muted">Sheet-hours booked (seed week)</div></div></div>
+ <div class="grid">
+ <div class="card"><h3>Registrations &amp; payments</h3><div class="scroll"><table><tr><th>Member</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+ ${S.registrations.slice(0,8).map(r=>`<tr><td>${esc(mName(r.member))}</td><td>${esc(r.type)}</td><td>${money(r.amount)}</td><td>${esc(r.status)}</td></tr>`).join("")}</table></div>
+ <button class="btn small" onclick="exportReport('registrations')">CSV</button> <button class="btn small sec" onclick="exportReport('registrations','xls')">XLS</button></div>
+ <div class="card"><h3>Membership by type</h3>${Object.entries(byType).map(([t,c])=>`<p>${esc(t)} <span class="pill" style="float:right">${c}</span></p>`).join("")}
+ <p class="muted small">Good standing: ${S.members.filter(standing).length} of ${S.members.length}</p>
+ <button class="btn small" onclick="exportReport('members')">Members CSV</button></div>
+ <div class="card"><h3>Arrears</h3>${owing.map(m=>`<p>${esc(m.name)} <span style="float:right"><strong>${money(m.balance)}</strong></span></p>`).join("")||'<p class="muted">None.</p>'}
+ <button class="btn small" onclick="exportReport('arrears')">Arrears CSV</button></div>
+ <div class="card"><h3>Ice utilization</h3>${RES.slice(0,6).map(r=>{const h=S.bookings.filter(b=>b.res===r).reduce((a,b)=>a+(b.end-b.start),0);
+  return `<p>${r} <span class="pill" style="float:right">${h}h</span></p>`}).join("")}
+ <button class="btn small" onclick="exportReport('utilization')">Utilization CSV</button></div></div>`;
+}
+function exportReport(kind,fmt){if(!guardExport(can.gm(),"report "+kind))return;
+ let rows;
+ if(kind==="registrations")rows=[["Member","Type","Leagues","Amount","Tax","Status","Date","Confirmation"],...S.registrations.map(r=>[mName(r.member),r.type,r.leagues.map(lName).join("; "),r.amount,r.tax.toFixed(2),r.status,r.date,r.conf])];
+ else if(kind==="members")rows=[["Name","Email","Type","Role","Balance","Standing"],...S.members.map(m=>[m.name,m.email,m.type,m.role,m.balance,standing(m)?"Good":"Not good"])];
+ else if(kind==="arrears")rows=[["Member","Email","Balance"],...S.members.filter(m=>m.balance>0).map(m=>[m.name,m.email,m.balance])];
+ else rows=[["Resource","Booked hours"],...RES.map(r=>[r,S.bookings.filter(b=>b.res===r).reduce((a,b)=>a+(b.end-b.start),0)])];
+ if(fmt==="xls")download(kind+".xls",toXLS(rows),"application/vnd.ms-excel",true);else download(kind+".csv",toCSV(rows),"text/csv",true);
+ toast(kind+" exported");
+}
+function vAdmin(){
+ if(!can.admin())return memberMenu()+`<div class="card empty">Admin is for administrators. Switch role above to try it.</div>`;
+ return memberMenu()+`<h2 class="page">System Admin</h2><p class="muted">Season ${S.season} · demo settings, saved locally.</p>
+ <div class="grid">
+ <div class="card"><h3>Season &amp; fees</h3><label>Current season</label><input id="adSeason" value="${esc(S.season)}">
+ ${Object.entries(S.fees).map(([t,f])=>`<label>${esc(t)} fee</label><input id="fee-${esc(t)}" type="number" value="${f}">`).join("")}
+ <button class="btn" style="margin-top:12px" onclick="saveSettings()">Save settings</button></div>
+ <div class="card"><h3>Season rollover</h3><p class="muted">Archives ${S.season} read-only, carries members and leagues forward, opens registration for the new season. Mock flow — demo data stays put.</p>
+ <button class="btn sec" onclick="rolloverBox()">Start rollover (mock)</button>
+ <h3 style="margin-top:18px">Demo data</h3><button class="btn sec" onclick="resetDemo()">Reset demo</button></div></div>
+ <h3 class="sec">Users &amp; roles</h3><div class="scroll"><table><tr><th>Member</th><th>Email</th><th>Role</th></tr>
+ ${S.members.map(m=>`<tr><td>${esc(m.name)}</td><td class="small">${esc(m.email)}</td>
+ <td><select style="width:auto;padding:6px" onchange="setUserRole('${m.id}',this.value)">${["Member","Convenor","GM","Admin"].map(r=>`<option ${m.role===r?"selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`;
+}
+function saveSettings(){S.season=$("#adSeason").value;Object.keys(S.fees).forEach(t=>{const el=document.getElementById("fee-"+t);if(el)S.fees[t]=+el.value});
+ audit("Updated season/fees settings");save();render();toast("Settings saved")}
+function setUserRole(id,role){const m=S.members.find(x=>x.id===id);m.role=role;audit("Set role of "+m.name+" to "+role);save();toast(m.name+" is now "+role)}
+function rolloverBox(){modal(`<h3>Season rollover (mock)</h3><ol>
+<li>Archive ${esc(S.season)} games, standings and registrations (read-only)</li>
+<li>Carry members, leagues and teams forward</li>
+<li>Reset balances to zero; arrears carry as opening balance</li>
+<li>Open registration for the new season</li></ol>
+<div class="row"><button class="btn sec" onclick="closeModal()">Cancel</button>
+<button class="btn" onclick="audit('Season rollover run (mock)');closeModal();toast('Rollover complete (mock) — demo data unchanged')">Run rollover (mock)</button></div>`)}
+function vAudit(){
+ if(!can.admin())return memberMenu()+`<div class="card empty">Audit log is for administrators.</div>`;
+ return memberMenu()+`<h2 class="page">Audit Log</h2><p class="muted">Every change, who and when. This is the trail CCM doesn't have.</p>
+ <button class="btn small" onclick="exportAudit()">Export CSV</button>
+ <div class="scroll"><table><tr><th>When</th><th>Who</th><th>What</th></tr>
+ ${S.audit.map(a=>`<tr><td class="small">${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join("")}</table></div>`;
+}
+function exportAudit(){if(!guardExport(can.admin(),"audit log"))return;
+ download("audit-log.csv",toCSV([["When","Who","What"],...S.audit.map(a=>[a.when,a.who,a.what])]),"text/csv",true);toast("Audit CSV downloaded")}
+const VIEWS={home:vHome,about:vAbout,rentals:vRentals,proshop:vProshop,contact:vContact,join:vJoin,dashboard:vDashboard,
+ calendar:vCalendar,leagues:vLeagues,league:vLeague,members:vMembers,member:vMember,register:vRegister,bar:vBar,
+ events:vEvents,email:vEmail,reports:vReports,admin:vAdmin,audit:vAudit};
+function render(){
+ $("#mainnav").innerHTML=navHTML();$("#userbar").innerHTML=userbarHTML();
+ $("#app").innerHTML=(VIEWS[view]||vHome)();
+}
+render();
+</script>
+</body></html>
