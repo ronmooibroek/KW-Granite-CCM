@@ -43,7 +43,7 @@ spares join/leave, free agents, volunteers, games CSV import/export · members
 search/filter, profile edit, membership types/fees, good standing tied to
 balance, arrears, waitlist offer-spot · registration with tax calc, mock
 Stripe, receipt, mock refund · bar/house accounts: charge, statement,
-mock pay, statements run, arrears aging · events create/edit with multiple dates (consecutive or not), coupons,
+mock pay, statements run, arrears aging · events create/edit with multiple dates (consecutive or not) and a required ice allocation (sheets + times) that auto-books the calendar and stays aligned — calendar-side edit/cancel of event ice is blocked, edit the event instead; conflicts need explicit double-book confirmation; deleting an event releases its ice; coupons,
 capacity/waitlist, registrant CSV/XLSXX export · email auto-lists, compose,
 mock send + open stats, templates · reports (revenue, membership, arrears,
 utilization) CSV/XLSX · admin settings, user/role management, season rollover

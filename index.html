@@ -115,9 +115,10 @@ function seed(){
  addBk(5,12,14,"Sheet A","Saturday Nouveau","league");addBk(5,15,17,"Sheet A","Out On The Ice","league");addBk(5,18,22,"Banquet Hall","Demo rental — birthday","rental");addBk(5,17,23,"Bar","Demo bar booking — rental","rental");
  addBk(6,12,14,"Sheet A","Little Rocks","league");addBk(6,15,17,"Sheet D","City Hall League (demo)","league");
  const events=[
-  {id:"e1",name:"Winterlude Bonspiel (Demo)",date:"2027-01-16",dates:["2027-01-16","2027-01-17"],price:60,cap:32,desc:"Two-day open bonspiel, lunch included both days.",coupon:"EARLY10",discount:10},
-  {id:"e2",name:"Family & Friends Jitney (Demo)",date:"2027-02-14",price:25,cap:48,desc:"Bring a friend, two short games, chili after.",coupon:"",discount:0},
-  {id:"e3",name:"100th Anniversary Dinner (Demo)",date:"2027-01-30",price:75,cap:10,desc:"Century celebration dinner and dance.",coupon:"MEMBER",discount:15}];
+  {id:"e1",name:"Winterlude Bonspiel (Demo)",date:"2027-01-16",dates:["2027-01-16","2027-01-17"],price:60,cap:32,desc:"Two-day open bonspiel, lunch included both days.",coupon:"EARLY10",discount:10,sheets:["Sheet A","Sheet B","Sheet C","Sheet D"],start:9,end:16},
+  {id:"e2",name:"Family & Friends Jitney (Demo)",date:"2027-02-14",price:25,cap:48,desc:"Bring a friend, two short games, chili after.",coupon:"",discount:0,sheets:["Sheet A","Sheet B","Sheet C","Sheet D","Sheet E","Sheet F"],start:13,end:16},
+  {id:"e3",name:"100th Anniversary Dinner (Demo)",date:"2027-01-30",price:75,cap:10,desc:"Century celebration dinner and dance.",coupon:"MEMBER",discount:15,sheets:["Sheet A","Sheet B"],start:17,end:22}];
+ events.forEach(e=>{(e.dates||[e.date]).forEach(d=>e.sheets.forEach(sh=>bookings.push({id:"bk-"+e.id+"-"+d+"-"+sh.slice(-1),date:d,start:e.start,end:e.end,res:sh,title:e.name,type:"event",eventId:e.id,by:"GM Demo"})))});
  const registrants=[{id:"r1",event:"e1",name:"Alex Demo1",email:"alex.demo1@example.invalid",qty:4,amount:240,status:"Paid"},{id:"r2",event:"e3",name:"Blair Demo2",email:"blair.demo2@example.invalid",qty:2,amount:150,status:"Paid"},{id:"r3",event:"e3",name:"Casey Demo3",email:"casey.demo3@example.invalid",qty:8,amount:600,status:"Paid"}];
  const charges=[{id:"c1",member:"m4",date:"2026-12-20",desc:"Bar — league night",amount:42.50},{id:"c2",member:"m6",date:"2026-12-18",desc:"Bar — bonspiel tab",amount:118},{id:"c3",member:"m9",date:"2026-12-02",desc:"Bar charge",amount:15.69},{id:"c4",member:"m12",date:"2026-11-28",desc:"House account — event",amount:260},{id:"c5",member:"m16",date:"2026-12-21",desc:"Bar — league night",amount:73.25},{id:"c6",member:"m21",date:"2026-12-22",desc:"Pro shop (demo)",amount:31}];
  return {season:"2026-27",userId:"m1",role:"Admin",loggedIn:false,members,leagues,teams,games,bookings,events,registrants,charges,
@@ -369,6 +370,8 @@ function bookBox(date,hour,res,editId){
  <button class="btn" onclick="saveBooking('${editId||""}')">${b?"Save changes":"Book it"}</button></div>`);
 }
 function saveBooking(editId){
+ const _ex=editId?S.bookings.find(x=>x.id===editId):null;
+ if(_ex&&_ex.eventId){toast("That ice is managed by its event — edit the event instead");return}
  const title=$("#bkTitle").value.trim()||"Booking",date=$("#bkDate").value,start=+$("#bkStart").value,end=+$("#bkEnd").value,res=$("#bkRes").value,type=$("#bkType").value;
  const existing=editId?S.bookings.find(x=>x.id===editId):null;
  if(!canSeeFacility()&&(!isIceRes(res)||(existing&&!isIceRes(existing.res)))){audit("Denied facility-booking save ("+(S.loggedIn?S.role:"Public")+")");$("#bkWarn").innerHTML='<div class="notice bad">Room and bar bookings are a GM/Admin view. Members book ice sheets only.</div>';return}
@@ -385,11 +388,13 @@ function saveBooking(editId){
 function bookingBox(id){
  const b=S.bookings.find(x=>x.id===id);if(!b)return;
  if(!canSeeBooking(b)){audit("Denied facility-booking view ("+(S.loggedIn?S.role:"Public")+")");toast("Room and bar bookings are a GM/Admin view");return}
+ const ev=b.eventId?S.events.find(x=>x.id===b.eventId):null;
  modal(`<h3>${esc(b.title)}</h3><p>${esc(b.res)} · ${b.date} · ${fmtH(b.start)}–${fmtH(b.end)}<br><span class="pill">${esc(b.type)}</span> <span class="muted small">booked by ${esc(b.by||"—")}</span></p>
- <div class="row">${can.manage()?`<button class="btn sec" onclick="bookBox('${b.date}',${b.start},'${b.res}','${b.id}')">Edit</button>
- <button class="btn danger" onclick="cancelBooking('${b.id}')">Cancel booking</button>`:""}<button class="btn" onclick="closeModal()">Close</button></div>`);
+ ${ev?`<div class="notice">This ice belongs to the event <strong>${esc(ev.name)}</strong> (${eventDateLabel(ev)} · ${allocationLabel(ev)}). To change dates, sheets or times, edit the event — the calendar follows automatically.</div>`:""}
+ <div class="row">${ev&&can.gm()?`<button class="btn" onclick="closeModal();go('events');eventBox('${ev.id}')">Edit event</button>`:can.manage()&&!ev?`<button class="btn sec" onclick="bookBox('${b.date}',${b.start},'${b.res}','${b.id}')">Edit</button>
+ <button class="btn danger" onclick="cancelBooking('${b.id}')">Cancel booking</button>`:""}<button class="btn sec" onclick="closeModal()">Close</button></div>`);
 }
-function cancelBooking(id){const b=S.bookings.find(x=>x.id===id);if(!b||!canSeeBooking(b)||(!isIceRes(b.res)&&!canSeeFacility())){audit("Denied facility-booking cancel ("+(S.loggedIn?S.role:"Public")+")");toast("Room and bar bookings are a GM/Admin view");return}confirmBox("Cancel booking?",esc(b.title)+" · "+esc(b.res)+" · "+b.date,()=>{S.bookings=S.bookings.filter(x=>x.id!==id);audit("Cancelled booking "+b.title+" "+b.date+" "+b.res);save();render();toast("Booking cancelled")})}
+function cancelBooking(id){const b=S.bookings.find(x=>x.id===id);if(b&&b.eventId){toast("That ice is managed by its event — edit or delete the event instead");return}if(!b||!canSeeBooking(b)||(!isIceRes(b.res)&&!canSeeFacility())){audit("Denied facility-booking cancel ("+(S.loggedIn?S.role:"Public")+")");toast("Room and bar bookings are a GM/Admin view");return}confirmBox("Cancel booking?",esc(b.title)+" · "+esc(b.res)+" · "+b.date,()=>{S.bookings=S.bookings.filter(x=>x.id!==id);audit("Cancelled booking "+b.title+" "+b.date+" "+b.res);save();render();toast("Booking cancelled")})}
 function icalDownload(){if(!guardExport(can.gm(),"calendar iCal"))return;
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KW Granite Demo//EN"];
  S.bookings.forEach(b=>{const d=b.date.replace(/-/g,"");lines.push("BEGIN:VEVENT","UID:"+b.id+"@kwgranite.demo","DTSTART:"+d+"T"+String(b.start).padStart(2,"0")+"0000","DTEND:"+d+"T"+String(b.end).padStart(2,"0")+"0000","SUMMARY:"+b.title+" ("+b.res+")","END:VEVENT")});
@@ -623,12 +628,26 @@ function fmtEventDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDa
 function eventDateLabel(e){const ds=eventDates(e);if(ds.length===1)return fmtEventDate(ds[0]);
  const consecutive=ds.every((d,i)=>i===0||(new Date(d+"T12:00:00")-new Date(ds[i-1]+"T12:00:00"))===86400000);
  return ds.map(fmtEventDate).join(", ")+(consecutive?` (${ds.length} consecutive days)`:` (${ds.length} dates)`)}
+function eventSheets(e){return Array.isArray(e.sheets)?e.sheets.filter(sh=>RES.slice(0,6).includes(sh)):[]}
+function allocationLabel(e){const sh=eventSheets(e);if(!sh.length)return "No ice allocated";
+ const letters=sh.map(x=>x.slice(-1));
+ const consecutive=letters.every((l,i)=>i===0||l.charCodeAt(0)===letters[i-1].charCodeAt(0)+1);
+ const sheets=sh.length===1?sh[0]:consecutive?`Sheets ${letters[0]}–${letters[letters.length-1]}`:"Sheets "+letters.join(", ");
+ return sheets+" · "+fmtH(e.start)+"–"+fmtH(e.end)}
+function syncEventBookings(e){ // the event is the source of truth; its calendar bookings always mirror it
+ S.bookings=S.bookings.filter(b=>b.eventId!==e.id);let n=0;
+ eventDates(e).forEach(d=>eventSheets(e).forEach(sh=>{S.bookings.push({id:"bk-"+e.id+"-"+d+"-"+sh.slice(-1),date:d,start:e.start,end:e.end,res:sh,title:e.name,type:"event",eventId:e.id,by:me().name});n++}));
+ return n}
+function eventConflicts(data,excludeEventId){const out=[];
+ data.dates.forEach(d=>data.sheets.forEach(sh=>{const c=S.bookings.find(b=>b.eventId!==excludeEventId&&b.date===d&&b.res===sh&&data.start<b.end&&data.end>b.start);
+  if(c)out.push(`${sh} ${fmtEventDate(d)} ${fmtH(c.start)}–${fmtH(c.end)}: ${c.title}`)}));
+ return out}
 function seatsLeft(e){return Math.max(0,e.cap-S.registrants.filter(r=>r.event===e.id&&r.status!=="Waitlist").reduce((a,r)=>a+r.qty,0))}
 function vEvents(){
  return memberMenu()+`<h2 class="page">Bonspiels &amp; Events</h2><p class="muted">Register and pay in one flow; waitlist when full.</p>
  ${can.gm()?`<button class="btn small" onclick="eventBox()">+ New event</button>`:""}
  <div class="grid">${[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).map(e=>{const left=seatsLeft(e);return `<div class="card"><span class="pill">${eventDateLabel(e)}</span> ${left?`<span class="pill ok">${left} spots left</span>`:'<span class="pill bad">Full — waitlist</span>'}
- <h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> per person${e.coupon?` · coupon <code>${esc(e.coupon)}</code> saves ${e.discount}% (demo)`:""}</p>
+ <h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p class="small">Ice: <strong>${allocationLabel(e)}</strong></p><p><strong>${money(e.price)}</strong> per person${e.coupon?` · coupon <code>${esc(e.coupon)}</code> saves ${e.discount}% (demo)`:""}</p>
  <button class="btn small" onclick="eventRegBox('${e.id}')">${left?"Register":"Join waitlist"}</button>
  ${can.gm()?`<button class="btn small sec" onclick="eventBox('${e.id}')">Edit</button>
  <button class="btn small sec" onclick="exportRegistrants('${e.id}','csv')">Registrants CSV</button>
@@ -649,21 +668,40 @@ function eventBox(id){const e=id?S.events.find(x=>x.id===id):null;
  <p class="small muted">Multi-day event? Add each date — consecutive or not.</p>
  <div class="row"><span class="narrow"><button class="btn sec small" onclick="addEvDate(true)">+ Next day</button></span>
  <span class="narrow"><button class="btn sec small" onclick="addEvDate(false)">+ Another date</button></span></div>
+ <label>Ice allocation (required)</label>
+ <div class="row">${RES.slice(0,6).map(sh=>`<span class="narrow"><label style="font-weight:400"><input type="checkbox" class="evSheet" value="${sh}" ${e&&eventSheets(e).includes(sh)?"checked":""} style="width:auto"> ${sh.slice(-1)}</label></span>`).join("")}</div>
+ <div class="row"><span><label>Ice start (hour, 24h)</label><input id="evStart" type="number" min="6" max="23" value="${e&&e.start!=null?e.start:9}"></span>
+ <span><label>Ice end (hour, 24h)</label><input id="evEnd" type="number" min="7" max="24" value="${e&&e.end!=null?e.end:16}"></span></div>
+ <p class="small muted">Saving books this ice on the calendar for every event date. Editing the event moves the bookings with it.</p>
  <div class="row"><span><label>Price</label><input id="evPrice" type="number" value="${e?e.price:40}"></span>
  <span><label>Capacity</label><input id="evCap" type="number" value="${e?e.cap:32}"></span></div>
  <label>Description</label><textarea id="evDesc" rows="3">${e?esc(e.desc):""}</textarea>
  <div class="row"><span><label>Coupon code</label><input id="evCoupon" value="${e?esc(e.coupon):""}"></span>
  <span><label>Discount %</label><input id="evDisc" type="number" value="${e?e.discount:0}"></span></div>
  <div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button>
+ ${e?`<button class="btn danger" onclick="deleteEvent('${e.id}')">Delete event</button>`:""}
  <button class="btn" onclick="saveEvent('${id||""}')">Save event</button></div>`);renderEvDates()}
-function saveEvent(id){if(!can.gm()){denyExport("event edit");return}syncEvDates();
+function deleteEvent(id){if(!can.gm()){denyExport("event delete");return}const e=S.events.find(x=>x.id===id);if(!e)return;
+ confirmBox("Delete event?","Deletes “"+esc(e.name)+"” and releases its ice ("+allocationLabel(e)+" on "+eventDates(e).length+" date(s)). Registrations are kept in the audit trail only.",()=>{
+  const n=S.bookings.filter(b=>b.eventId===id).length;
+  S.bookings=S.bookings.filter(b=>b.eventId!==id);S.events=S.events.filter(x=>x.id!==id);
+  audit("Deleted event "+e.name+" — released "+n+" ice bookings");save();render();toast("Event deleted, ice released")})}
+function saveEvent(id,force){if(!can.gm()){denyExport("event edit");return}syncEvDates();
  const dates=[...new Set(window._evDates.filter(Boolean))].sort();
  if(!dates.length){toast("Add at least one date");return}
- const data={name:$("#evName").value,date:dates[0],dates,price:+$("#evPrice").value,cap:+$("#evCap").value,desc:$("#evDesc").value,coupon:$("#evCoupon").value.trim(),discount:+$("#evDisc").value};
- if(id)Object.assign(S.events.find(x=>x.id===id),data);else S.events.push({id:"e"+Date.now(),...data});
- audit((id?"Edited":"Created")+" event "+data.name+" ("+dates.join(", ")+")");save();closeModal();render();toast("Event saved")}
+ const sheets=[...document.querySelectorAll(".evSheet")].filter(c=>c.checked).map(c=>c.value);
+ const start=+$("#evStart").value,end=+$("#evEnd").value;
+ if(!sheets.length){toast("Ice allocation is required — pick at least one sheet");return}
+ if(!(end>start)){toast("Ice end must be after ice start");return}
+ const data={name:$("#evName").value,date:dates[0],dates,sheets,start,end,price:+$("#evPrice").value,cap:+$("#evCap").value,desc:$("#evDesc").value,coupon:$("#evCoupon").value.trim(),discount:+$("#evDisc").value};
+ const conflicts=eventConflicts(data,id||null);
+ if(conflicts.length&&!force){confirmBox("Ice conflict","This allocation overlaps existing bookings:<br>"+conflicts.map(esc).join("<br>")+"<br><br>Save anyway and double-book that ice?",()=>saveEvent(id,true));return}
+ let ev;if(id){ev=S.events.find(x=>x.id===id);Object.assign(ev,data)}else{ev={id:"e"+Date.now(),...data};S.events.push(ev)}
+ const n=syncEventBookings(ev);
+ audit((id?"Edited":"Created")+" event "+data.name+" ("+dates.join(", ")+", "+allocationLabel(ev)+") — "+n+" calendar bookings synced"+(conflicts.length?" (double-booked over "+conflicts.length+" conflict(s))":""));
+ save();closeModal();render();toast("Event saved — "+n+" ice bookings on the calendar")}
 function eventRegBox(id){const e=S.events.find(x=>x.id===id);
- modal(`<h3>${esc(e.name)}</h3><p class="muted">${eventDateLabel(e)} · ${money(e.price)} per person · ${seatsLeft(e)} spots left</p>
+ modal(`<h3>${esc(e.name)}</h3><p class="muted">${eventDateLabel(e)}<br>Ice: ${allocationLabel(e)} · ${money(e.price)} per person · ${seatsLeft(e)} spots left</p>
  <label>Name</label><input id="erName" value="${S.loggedIn?esc(me().name):""}">
  <label>Email</label><input id="erEmail" value="${S.loggedIn?esc(me().email):""}">
  <div class="row"><span><label>People</label><input id="erQty" type="number" min="1" value="1"></span>
@@ -679,7 +717,7 @@ function eventReg(id){const e=S.events.find(x=>x.id===id),qty=Math.max(1,+$("#er
  if(full){render();toast("Event full — you're on the waitlist");return}
  stripeBox(amount,"event",r.id)}
 function exportRegistrants(eventId,kind){if(!guardExport(can.gm(),"event registrants"))return;const e=S.events.find(x=>x.id===eventId);
- const rows=[["Event","Event dates","Name","Email","Qty","Amount","Status"],...S.registrants.filter(r=>r.event===eventId).map(r=>[e.name,eventDates(e).join("; "),r.name,r.email,r.qty,r.amount,r.status])];
+ const rows=[["Event","Event dates","Ice allocation","Name","Email","Qty","Amount","Status"],...S.registrants.filter(r=>r.event===eventId).map(r=>[e.name,eventDates(e).join("; "),allocationLabel(e),r.name,r.email,r.qty,r.amount,r.status])];
  downloadRows("registrants",rows,kind);
  toast("Registrants exported")}
 </script>
