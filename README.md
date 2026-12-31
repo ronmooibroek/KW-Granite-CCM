@@ -28,9 +28,9 @@ visit `http://localhost:8000`. State persists in `localStorage`
 5. **Register** — membership + leagues, HST calc, mock Stripe, receipt.
 6. **Bar Account** — charge a member (GM/Admin), standing flips to
    not-in-good-standing; pay mock, flips back; statement + arrears aging.
-7. **Events** — coupon, capacity, full event → waitlist, registrant CSV/XLS.
+7. **Events** — coupon, capacity, full event → waitlist, registrant CSV/XLSX.
 8. **Email / Reports / Admin / Audit** — auto-derived lists, mock send with
-   stats; live reports with CSV/XLS; season/fees settings, user roles,
+   stats; live reports with CSV/XLSXX; season/fees settings, user roles,
    rollover mock; full audit trail with export.
 
 ## What's built (all working in-browser)
@@ -43,23 +43,23 @@ spares join/leave, free agents, volunteers, games CSV import/export · members
 search/filter, profile edit, membership types/fees, good standing tied to
 balance, arrears, waitlist offer-spot · registration with tax calc, mock
 Stripe, receipt, mock refund · bar/house accounts: charge, statement,
-mock pay, statements run, arrears aging · events create/edit, coupons,
-capacity/waitlist, registrant CSV/XLS export · email auto-lists, compose,
+mock pay, statements run, arrears aging · events create/edit with multiple dates (consecutive or not), coupons,
+capacity/waitlist, registrant CSV/XLSXX export · email auto-lists, compose,
 mock send + open stats, templates · reports (revenue, membership, arrears,
-utilization) CSV/XLS · admin settings, user/role management, season rollover
+utilization) CSV/XLSX · admin settings, user/role management, season rollover
 mock · audit log + export · global search · toasts/confirm dialogs/empty
 states · phone-first responsive.
 
 ## Mocked (labelled)
 Stripe checkout/refunds (no charge), email sending/opens, authentication
 (pick-a-user), contact form, pro-shop checkout, season rollover execution,
-all data. XLS export is Excel-readable SpreadsheetML (.xls), not binary XLSX.
+all data. XLSX export is a real Office Open XML workbook generated in-browser (no library); every export offers CSV and XLSX.
 
 ## Verification
 JS syntax check passed. Headless runtime suite: 36/36 — all 19 views render,
 login, conflict + intrusion detection, standings compute, result → standings,
 charge → standing flip → pay → restored, registration recorded, full-event
-waitlist, round-robin generation, CSV/XLS content, email lists, role denial,
+waitlist, round-robin generation, CSV/XLSX content, email lists, role denial,
 persistence. Served locally HTTP 200 (81 KB). No real-phone visual check yet —
 eyeball before showing the board.
 

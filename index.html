@@ -115,7 +115,7 @@ function seed(){
  addBk(5,12,14,"Sheet A","Saturday Nouveau","league");addBk(5,15,17,"Sheet A","Out On The Ice","league");addBk(5,18,22,"Banquet Hall","Demo rental — birthday","rental");addBk(5,17,23,"Bar","Demo bar booking — rental","rental");
  addBk(6,12,14,"Sheet A","Little Rocks","league");addBk(6,15,17,"Sheet D","City Hall League (demo)","league");
  const events=[
-  {id:"e1",name:"Winterlude Bonspiel (Demo)",date:"2027-01-16",price:60,cap:32,desc:"One-day open bonspiel, lunch included.",coupon:"EARLY10",discount:10},
+  {id:"e1",name:"Winterlude Bonspiel (Demo)",date:"2027-01-16",dates:["2027-01-16","2027-01-17"],price:60,cap:32,desc:"Two-day open bonspiel, lunch included both days.",coupon:"EARLY10",discount:10},
   {id:"e2",name:"Family & Friends Jitney (Demo)",date:"2027-02-14",price:25,cap:48,desc:"Bring a friend, two short games, chili after.",coupon:"",discount:0},
   {id:"e3",name:"100th Anniversary Dinner (Demo)",date:"2027-01-30",price:75,cap:10,desc:"Century celebration dinner and dance.",coupon:"MEMBER",discount:15}];
  const registrants=[{id:"r1",event:"e1",name:"Alex Demo1",email:"alex.demo1@example.invalid",qty:4,amount:240,status:"Paid"},{id:"r2",event:"e3",name:"Blair Demo2",email:"blair.demo2@example.invalid",qty:2,amount:150,status:"Paid"},{id:"r3",event:"e3",name:"Casey Demo3",email:"casey.demo3@example.invalid",qty:8,amount:600,status:"Paid"}];
@@ -149,7 +149,40 @@ function confirmBox(title,body,fn){window._cf=fn;modal("<h3>"+esc(title)+"</h3><
 function download(name,content,type,authorized){if(!authorized){denyExport(name);return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/csv"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);audit("Exported "+name)}
 const csvEsc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
 function toCSV(rows){return rows.map(r=>r.map(csvEsc).join(",")).join("\n")}
-function toXLS(rows){return '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table>'+rows.map(r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("")+"</table></body></html>"}
+const XLSX_MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const _crcTable=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function _crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=_crcTable[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function _zipStore(files){ // files: [{name,data:Uint8Array}] -> Uint8Array (no compression)
+ const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+ const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255];
+ for(const f of files){const name=enc.encode(f.name),crc=_crc32(f.data),size=f.data.length;
+  const local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(size),u32(size),u16(name.length),u16(0)));
+  chunks.push(local,name,f.data);
+  central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(size),u32(size),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset))),name);
+  offset+=local.length+name.length+size;}
+ const cdSize=central.reduce((a,c)=>a+c.length,0);
+ const end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cdSize),u32(offset),u16(0)));
+ const out=new Uint8Array(offset+cdSize+end.length);let pos=0;
+ for(const c of chunks.concat(central,[end])){out.set(c,pos);pos+=c.length}
+ return out;}
+function _colRef(n){let r="";n++;while(n>0){const m=(n-1)%26;r=String.fromCharCode(65+m)+r;n=Math.floor((n-1)/26)}return r}
+function toXLSX(rows,sheetName){ // real .xlsx (Office Open XML), not the old HTML-table .xls
+ const enc=new TextEncoder(),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+ const sheet=String(sheetName||"Sheet1").replace(/[\\/?*[\]:]/g," ").slice(0,31)||"Sheet1";
+ const cell=(v,r,c)=>{const ref=_colRef(c)+(r+1);
+  if(typeof v==="number"&&isFinite(v))return `<c r="${ref}"${r===0?' s="1"':""}><v>${v}</v></c>`;
+  return `<c r="${ref}" t="inlineStr"${r===0?' s="1"':""}><is><t xml:space="preserve">${esc(v??"")}</t></is></c>`};
+ const lastCol=_colRef(Math.max(0,...rows.map(r=>r.length))-1),lastRow=Math.max(1,rows.length);
+ const sheetXml=xml+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${(rows[0]||[]).map((_,i)=>`<col min="${i+1}" max="${i+1}" width="20" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>cell(v,ri,ci)).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${lastCol}${lastRow}"/></worksheet>`;
+ const stylesXml=xml+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ return _zipStore([
+  {name:"[Content_Types].xml",data:enc.encode(xml+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`)},
+  {name:"_rels/.rels",data:enc.encode(xml+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`)},
+  {name:"xl/workbook.xml",data:enc.encode(xml+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${esc(sheet)}" sheetId="1" r:id="rId1"/></sheets></workbook>`)},
+  {name:"xl/_rels/workbook.xml.rels",data:enc.encode(xml+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`)},
+  {name:"xl/styles.xml",data:enc.encode(stylesXml)},
+  {name:"xl/worksheets/sheet1.xml",data:enc.encode(sheetXml)}]);}
+function downloadRows(base,rows,fmt){if(fmt==="xlsx")download(base+".xlsx",toXLSX(rows,base),XLSX_MIME,true);else download(base+".csv",toCSV(rows),"text/csv",true)}
 const can={manage:()=>S.loggedIn&&["Convenor","GM","Admin"].includes(S.role),gm:()=>S.loggedIn&&["GM","Admin"].includes(S.role),admin:()=>S.loggedIn&&S.role==="Admin",member:()=>S.loggedIn};
 // Calendar visibility (Ron, Dec 30, 2026): public/member/convenor see ice sheets only;
 // Meeting Room / Banquet Hall / Bar bookings are a GM/Admin-only facility view.
@@ -218,7 +251,7 @@ function memberMenu(){
  return `<div class="tabs">${items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`;
 }
 function vHome(){
- const up=S.events.slice(0,3).map(e=>`<div class="card"><span class="pill">${e.date}</span><h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> · ${seatsLeft(e)} spots left</p><button class="btn small" onclick="go('events')">Register</button></div>`).join("");
+ const up=[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).slice(0,3).map(e=>`<div class="card"><span class="pill">${eventDateLabel(e)}</span><h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> · ${seatsLeft(e)} spots left</p><button class="btn small" onclick="go('events')">Register</button></div>`).join("");
  return `<section class="hero"><div class="txt"><span class="pill warn">100th Anniversary Season · 2026–27</span>
  <h1>A century of curling in Waterloo.</h1><p>Six sheets, leagues for every age and ability, Learn to Curl, bonspiels, and a lounge that feels like home — in Waterloo Park since 2003, curling since 1927.</p>
  <div class="row"><button class="btn red narrow" onclick="go('join')">Become a Member</button><button class="btn sec narrow" onclick="go('leagues')">Explore Leagues</button><button class="btn sec narrow" onclick="go('calendar')">Ice Calendar</button></div></div>
@@ -395,13 +428,14 @@ function vLeague(){
  if(leagueTab==="games"){const gs=S.games.filter(g=>g.league===l.id).sort((a,b)=>a.date.localeCompare(b.date));
   body=`${canManageLeague(l.id)?`<div class="row"><span class="narrow"><button class="btn small" onclick="generateSchedule('${l.id}')">Generate round-robin</button></span>
   <span class="narrow"><button class="btn sec small" onclick="exportGames('${l.id}')">Export games CSV</button></span>
+  <span class="narrow"><button class="btn sec small" onclick="exportGames('${l.id}','xlsx')">XLSX</button></span>
   <span class="narrow"><button class="btn sec small" onclick="importGamesBox('${l.id}')">Import games CSV</button></span></div>`:""}
   <div class="scroll"><table><tr><th>Date</th><th>Sheet</th><th>Game</th><th>Score</th>${canManageLeague(l.id)?"<th>Result</th>":""}</tr>
   ${gs.map(g=>`<tr><td>${g.date}<br><span class="muted small">${esc(g.time)}</span></td><td>${esc(g.sheet)}</td>
   <td>${esc(tName(g.home))} vs ${esc(tName(g.away))}</td><td>${g.homeScore==null?'<span class="pill grey">Upcoming</span>':"<strong>"+g.homeScore+" – "+g.awayScore+"</strong>"}</td>
   ${canManageLeague(l.id)?`<td><span class="row" style="min-width:170px"><input id="hs-${g.id}" type="number" min="0" value="${g.homeScore??""}" style="padding:6px"><input id="as-${g.id}" type="number" min="0" value="${g.awayScore??""}" style="padding:6px"><button class="btn small narrow" onclick="saveResult('${g.id}')">Save</button></span></td>`:""}</tr>`).join("")||'<tr><td colspan="5" class="muted">No games yet.</td></tr>'}</table></div>`;}
  if(leagueTab==="teams"){const ts=S.teams.filter(t=>t.league===l.id);
-  const exportBtn=canManageLeague(l.id)?`<p><button class="btn sec small" onclick="exportLeagueMembers('${l.id}')">Export league members CSV</button></p>`:"";
+  const exportBtn=canManageLeague(l.id)?`<p><button class="btn sec small" onclick="exportLeagueMembers('${l.id}')">Export league members CSV</button> <button class="btn sec small" onclick="exportLeagueMembers('${l.id}','xlsx')">XLSX</button></p>`:"";
   body=exportBtn+`<div class="grid">${ts.map(t=>`<div class="card"><span class="pill">Division ${t.division}</span><h3 style="margin-top:8px">${esc(t.name)}</h3>
   ${t.roster.map(r=>`<p style="margin:4px 0"><span class="muted small">${esc(r.pos)}</span> · ${esc(mName(r.member))}</p>`).join("")}</div>`).join("")||'<div class="card empty">No teams formed yet.</div>'}</div>`;}
  if(leagueTab==="spares"){const sp=S.spares.filter(s=>s.league===l.id);
@@ -425,12 +459,12 @@ function generateSchedule(leagueId){if(!guardExport(canManageLeague(leagueId),"s
    arr.splice(1,0,arr.pop());}
   audit("Generated round-robin for "+lName(leagueId)+" ("+added+" games)");save();render();toast(added+" games generated")});
 }
-function exportGames(leagueId){if(!guardExport(canManageLeague(leagueId),"games for "+lName(leagueId)))return;const rows=[["Date","Time","Sheet","Home","Away","Home score","Away score"],
+function exportGames(leagueId,fmt){if(!guardExport(canManageLeague(leagueId),"games for "+lName(leagueId)))return;const rows=[["Date","Time","Sheet","Home","Away","Home score","Away score"],
  ...S.games.filter(g=>g.league===leagueId).map(g=>[g.date,g.time,g.sheet,tName(g.home),tName(g.away),g.homeScore??"",g.awayScore??""])];
- download(lName(leagueId).replace(/\W+/g,"-")+"-games.csv",toCSV(rows),"text/csv",true);toast("Games CSV downloaded")}
-function exportLeagueMembers(leagueId){if(!guardExport(canManageLeague(leagueId),"members for "+lName(leagueId)))return;
+ downloadRows(lName(leagueId).replace(/\W+/g,"-")+"-games",rows,fmt);toast("Games exported")}
+function exportLeagueMembers(leagueId,fmt){if(!guardExport(canManageLeague(leagueId),"members for "+lName(leagueId)))return;
  const ids=leagueMemberIds(leagueId);const rows=[["Name","Email","Phone","Type","Balance","Standing"],...S.members.filter(m=>ids.has(m.id)).map(m=>[m.name,m.email,m.phone,m.type,m.balance,standing(m)?"Good":"Not good"])];
- download(lName(leagueId).replace(/\W+/g,"-")+"-members.csv",toCSV(rows),"text/csv",true);toast("League members CSV downloaded")}
+ downloadRows(lName(leagueId).replace(/\W+/g,"-")+"-members",rows,fmt);toast("League members exported")}
 function importGamesBox(leagueId){if(!guardExport(canManageLeague(leagueId),"games import"))return;modal(`<h3>Import games (CSV)</h3><p class="muted small">One game per line: <code>YYYY-MM-DD,Sheet A,Team Home,Team Away</code>. Team names must match existing teams.</p>
 <textarea id="impCsv" rows="6" placeholder="2027-01-11,Sheet A,Team Alex,Team Blair"></textarea>
 <div class="row" style="margin-top:12px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="importGames('${leagueId}')">Import</button></div>`)}
@@ -455,7 +489,7 @@ function vMembers(){
  return memberMenu()+`<h2 class="page">Members</h2><p class="muted">${can.gm()?"Minimal profile by design. Good standing follows the balance — paid up means good standing (By-law 2.12(f)).":isConvenor()?"Members in your league(s). Standing and exports are scoped to your league.":"Member directory. Balances and standing are private — you can see your own on your account."}</p>
  <div class="row"><span><input placeholder="Search name…" value="${esc(params.q||"")}" oninput="params.q=this.value;render();const i=document.querySelector('input[placeholder^=Search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></span>
  <span class="narrow"><select onchange="params.f=this.value;render()">${[["all","Everyone"],...(can.gm()?[["good","Good standing"],["owing","With balance"]]:[]),["Adult Full","Adult Full"],["Social","Social"],["Junior","Junior"]].map(([v,l])=>`<option value="${v}" ${f===v?"selected":""}>${l}</option>`).join("")}</select></span>
- ${canExport?`<span class="narrow"><button class="btn sec small" onclick="exportMembers()">${isConvenor()?"Export my league members CSV":"Export CSV"}</button></span>`:""}</div>
+ ${canExport?`<span class="narrow"><button class="btn sec small" onclick="exportMembers()">${isConvenor()?"Export my league members CSV":"Export CSV"}</button> <button class="btn sec small" onclick="exportMembers('xlsx')">XLSX</button></span>`:""}</div>
  <div class="scroll"><table><tr><th>Member</th><th>Type</th>${can.gm()||isConvenor()?"<th>Balance</th><th>Standing</th>":""}</tr>
  ${list.map(m=>`<tr><td><a href="#" onclick="go('member',{id:'${m.id}'});return false"><strong>${esc(m.name)}</strong></a>${showStanding(m)?`<br><span class="muted small">${esc(m.email)}</span>`:""}</td>
  <td>${esc(m.type)}</td>${can.gm()||isConvenor()?(showStanding(m)?`<td>${money(m.balance)}</td><td>${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Not in good standing</span>'}</td>`:"<td>—</td><td>—</td>"):""}</tr>`).join("")||'<tr><td colspan="4" class="empty">No members match.</td></tr>'}</table></div>
@@ -463,10 +497,10 @@ function vMembers(){
  ${wait.map(w=>`<tr><td>${esc(w.name)}<br><span class="muted small">${esc(w.email)}</span></td><td>${esc(w.forWhat)}</td><td>${w.date}</td>
  <td><button class="btn small" onclick="promoteWaitlist('${w.id}')">Offer spot</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Waitlist empty.</td></tr>'}</table></div>`:""}`;
 }
-function exportMembers(){if(!guardExport(can.gm()||isConvenor(),"member directory"))return;
+function exportMembers(fmt){if(!guardExport(can.gm()||isConvenor(),"member directory"))return;
  const pool=isConvenor()?S.members.filter(m=>myLeagueMemberIds().has(m.id)):S.members;
- download(isConvenor()?"my-league-members.csv":"members.csv",toCSV([["Name","Email","Phone","Type","Role","Balance","Standing"],
- ...pool.map(m=>[m.name,m.email,m.phone,m.type,m.role,m.balance,standing(m)?"Good":"Not good"])]),"text/csv",true);toast("Members CSV downloaded")}
+ downloadRows(isConvenor()?"my-league-members":"members",[["Name","Email","Phone","Type","Role","Balance","Standing"],
+ ...pool.map(m=>[m.name,m.email,m.phone,m.type,m.role,m.balance,standing(m)?"Good":"Not good"])],fmt);toast("Members exported")}
 function promoteWaitlist(id){const w=S.waitlist.find(x=>x.id===id);if(!(can.gm()||(isConvenor()&&myLeagues().some(lid=>lName(lid)===w.forWhat)))){denyExport("waitlist offer");return}S.waitlist=S.waitlist.filter(x=>x.id!==id);
  audit("Offered waitlist spot to "+w.name+" ("+w.forWhat+") — mock email sent");save();render();toast("Spot offered to "+w.name+" (mock email)")}
 function vMember(){
@@ -580,38 +614,56 @@ function statementBox(memberId){if(!(can.gm()||(S.loggedIn&&memberId===S.userId)
  ${chs.map(c=>`<p>${c.date} · ${esc(c.desc)} <span style="float:right">${money(c.amount)}</span></p>`).join("")||"<p>No charges.</p>"}
  <p style="font-size:18px"><strong>Balance due <span style="float:right">${money(m.balance)}</span></strong></p>
  <div class="row"><button class="btn sec" onclick="closeModal()">Close</button>
- ${can.gm()?`<button class="btn" onclick="exportStatement('${m.id}')">Download CSV</button>`:""}</div>`)}
-function exportStatement(memberId){if(!guardExport(can.gm(),"statement CSV"))return;const chs=S.charges.filter(c=>c.member===memberId);
- download("statement-"+memberId+".csv",toCSV([["Date","Description","Amount"],...chs.map(c=>[c.date,c.desc,c.amount])]),"text/csv",true);toast("Statement CSV downloaded")}
+ ${can.gm()?`<button class="btn" onclick="exportStatement('${m.id}')">Download CSV</button> <button class="btn sec" onclick="exportStatement('${m.id}','xlsx')">XLSX</button>`:""}</div>`)}
+function exportStatement(memberId,fmt){if(!guardExport(can.gm(),"statement export"))return;const chs=S.charges.filter(c=>c.member===memberId);
+ downloadRows("statement-"+memberId,[["Date","Description","Amount"],...chs.map(c=>[c.date,c.desc,c.amount])],fmt);toast("Statement exported")}
 function statementsRun(){if(!can.gm()){denyExport("statements run");return}const n=S.members.filter(x=>x.balance>0).length;audit("Statements run emailed to "+n+" members (mock)");save();toast("Statements emailed to "+n+" members (mock)")}
+function eventDates(e){const ds=(Array.isArray(e.dates)&&e.dates.length?e.dates:[e.date]).filter(Boolean);return [...new Set(ds)].sort()}
+function fmtEventDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"})}
+function eventDateLabel(e){const ds=eventDates(e);if(ds.length===1)return fmtEventDate(ds[0]);
+ const consecutive=ds.every((d,i)=>i===0||(new Date(d+"T12:00:00")-new Date(ds[i-1]+"T12:00:00"))===86400000);
+ return ds.map(fmtEventDate).join(", ")+(consecutive?` (${ds.length} consecutive days)`:` (${ds.length} dates)`)}
 function seatsLeft(e){return Math.max(0,e.cap-S.registrants.filter(r=>r.event===e.id&&r.status!=="Waitlist").reduce((a,r)=>a+r.qty,0))}
 function vEvents(){
  return memberMenu()+`<h2 class="page">Bonspiels &amp; Events</h2><p class="muted">Register and pay in one flow; waitlist when full.</p>
  ${can.gm()?`<button class="btn small" onclick="eventBox()">+ New event</button>`:""}
- <div class="grid">${S.events.map(e=>{const left=seatsLeft(e);return `<div class="card"><span class="pill">${e.date}</span> ${left?`<span class="pill ok">${left} spots left</span>`:'<span class="pill bad">Full — waitlist</span>'}
+ <div class="grid">${[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).map(e=>{const left=seatsLeft(e);return `<div class="card"><span class="pill">${eventDateLabel(e)}</span> ${left?`<span class="pill ok">${left} spots left</span>`:'<span class="pill bad">Full — waitlist</span>'}
  <h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> per person${e.coupon?` · coupon <code>${esc(e.coupon)}</code> saves ${e.discount}% (demo)`:""}</p>
  <button class="btn small" onclick="eventRegBox('${e.id}')">${left?"Register":"Join waitlist"}</button>
  ${can.gm()?`<button class="btn small sec" onclick="eventBox('${e.id}')">Edit</button>
  <button class="btn small sec" onclick="exportRegistrants('${e.id}','csv')">Registrants CSV</button>
- <button class="btn small sec" onclick="exportRegistrants('${e.id}','xls')">XLS</button>`:""}</div>`}).join("")}</div>
+ <button class="btn small sec" onclick="exportRegistrants('${e.id}','xlsx')">XLSX</button>`:""}</div>`}).join("")}</div>
  ${can.gm()?`<h3 class="sec">Registrants</h3><div class="scroll"><table><tr><th>Event</th><th>Name</th><th>Qty</th><th>Amount</th><th>Status</th></tr>
  ${S.registrants.map(r=>`<tr><td>${esc((S.events.find(e=>e.id===r.event)||{}).name||"")}</td><td>${esc(r.name)}</td><td>${r.qty}</td><td>${money(r.amount)}</td><td><span class="pill ${r.status==="Paid"?"ok":r.status==="Waitlist"?"warn":"grey"}">${esc(r.status)}</span></td></tr>`).join("")}</table></div>`:""}`;
 }
+function syncEvDates(){window._evDates=[...document.querySelectorAll(".evDateInput")].map(i=>i.value)}
+function renderEvDates(){const box=$("#evDates");if(!box)return;
+ box.innerHTML=window._evDates.map((d,i)=>`<div class="row" style="align-items:end"><span><label>${i===0?"Date":"Additional date"}</label><input class="evDateInput" type="date" value="${d}"></span>${window._evDates.length>1?`<span class="narrow"><button class="btn sec small" onclick="syncEvDates();window._evDates.splice(${i},1);renderEvDates()">Remove</button></span>`:""}</div>`).join("")}
+function addEvDate(consecutive){syncEvDates();const last=[...window._evDates].filter(Boolean).sort().pop();
+ let next=todayStr();if(last){const d=new Date(last+"T12:00:00");if(consecutive)d.setDate(d.getDate()+1);next=d.toISOString().slice(0,10)}
+ window._evDates.push(next);renderEvDates()}
 function eventBox(id){const e=id?S.events.find(x=>x.id===id):null;
+ window._evDates=e?eventDates(e):[todayStr()];
  modal(`<h3>${e?"Edit event":"New event"}</h3><label>Name</label><input id="evName" value="${e?esc(e.name):""}">
- <div class="row"><span><label>Date</label><input id="evDate" type="date" value="${e?e.date:todayStr()}"></span>
- <span><label>Price</label><input id="evPrice" type="number" value="${e?e.price:40}"></span>
+ <div id="evDates"></div>
+ <p class="small muted">Multi-day event? Add each date — consecutive or not.</p>
+ <div class="row"><span class="narrow"><button class="btn sec small" onclick="addEvDate(true)">+ Next day</button></span>
+ <span class="narrow"><button class="btn sec small" onclick="addEvDate(false)">+ Another date</button></span></div>
+ <div class="row"><span><label>Price</label><input id="evPrice" type="number" value="${e?e.price:40}"></span>
  <span><label>Capacity</label><input id="evCap" type="number" value="${e?e.cap:32}"></span></div>
  <label>Description</label><textarea id="evDesc" rows="3">${e?esc(e.desc):""}</textarea>
  <div class="row"><span><label>Coupon code</label><input id="evCoupon" value="${e?esc(e.coupon):""}"></span>
  <span><label>Discount %</label><input id="evDisc" type="number" value="${e?e.discount:0}"></span></div>
  <div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button>
- <button class="btn" onclick="saveEvent('${id||""}')">Save event</button></div>`)}
-function saveEvent(id){if(!can.gm()){denyExport("event edit");return}const data={name:$("#evName").value,date:$("#evDate").value,price:+$("#evPrice").value,cap:+$("#evCap").value,desc:$("#evDesc").value,coupon:$("#evCoupon").value.trim(),discount:+$("#evDisc").value};
+ <button class="btn" onclick="saveEvent('${id||""}')">Save event</button></div>`);renderEvDates()}
+function saveEvent(id){if(!can.gm()){denyExport("event edit");return}syncEvDates();
+ const dates=[...new Set(window._evDates.filter(Boolean))].sort();
+ if(!dates.length){toast("Add at least one date");return}
+ const data={name:$("#evName").value,date:dates[0],dates,price:+$("#evPrice").value,cap:+$("#evCap").value,desc:$("#evDesc").value,coupon:$("#evCoupon").value.trim(),discount:+$("#evDisc").value};
  if(id)Object.assign(S.events.find(x=>x.id===id),data);else S.events.push({id:"e"+Date.now(),...data});
- audit((id?"Edited":"Created")+" event "+data.name);save();closeModal();render();toast("Event saved")}
+ audit((id?"Edited":"Created")+" event "+data.name+" ("+dates.join(", ")+")");save();closeModal();render();toast("Event saved")}
 function eventRegBox(id){const e=S.events.find(x=>x.id===id);
- modal(`<h3>${esc(e.name)}</h3><p class="muted">${e.date} · ${money(e.price)} per person · ${seatsLeft(e)} spots left</p>
+ modal(`<h3>${esc(e.name)}</h3><p class="muted">${eventDateLabel(e)} · ${money(e.price)} per person · ${seatsLeft(e)} spots left</p>
  <label>Name</label><input id="erName" value="${S.loggedIn?esc(me().name):""}">
  <label>Email</label><input id="erEmail" value="${S.loggedIn?esc(me().email):""}">
  <div class="row"><span><label>People</label><input id="erQty" type="number" min="1" value="1"></span>
@@ -627,8 +679,8 @@ function eventReg(id){const e=S.events.find(x=>x.id===id),qty=Math.max(1,+$("#er
  if(full){render();toast("Event full — you're on the waitlist");return}
  stripeBox(amount,"event",r.id)}
 function exportRegistrants(eventId,kind){if(!guardExport(can.gm(),"event registrants"))return;const e=S.events.find(x=>x.id===eventId);
- const rows=[["Event","Name","Email","Qty","Amount","Status"],...S.registrants.filter(r=>r.event===eventId).map(r=>[e.name,r.name,r.email,r.qty,r.amount,r.status])];
- if(kind==="xls")download("registrants.xls",toXLS(rows),"application/vnd.ms-excel",true);else download("registrants.csv",toCSV(rows),"text/csv",true);
+ const rows=[["Event","Event dates","Name","Email","Qty","Amount","Status"],...S.registrants.filter(r=>r.event===eventId).map(r=>[e.name,eventDates(e).join("; "),r.name,r.email,r.qty,r.amount,r.status])];
+ downloadRows("registrants",rows,kind);
  toast("Registrants exported")}
 </script>
 <script>
@@ -667,7 +719,7 @@ function vReports(){
  const owing=S.members.filter(m=>m.balance>0);
  const byType={};S.members.forEach(m=>byType[m.type]=(byType[m.type]||0)+1);
  const sheetHours=S.bookings.filter(b=>b.res.startsWith("Sheet")).reduce((a,b)=>a+(b.end-b.start),0);
- return memberMenu()+`<h2 class="page">Reports</h2><p class="muted">Every list exports to CSV. Numbers below are live from demo data.</p>
+ return memberMenu()+`<h2 class="page">Reports</h2><p class="muted">Every list exports to CSV or XLSX. Numbers below are live from demo data.</p>
  <div class="kpi"><div class="card"><div class="stat">${money(revenue)}</div><div class="muted">Registration revenue (paid)</div></div>
  <div class="card"><div class="stat">${paid.length}</div><div class="muted">Paid registrations</div></div>
  <div class="card"><div class="stat">${money(owing.reduce((a,m)=>a+m.balance,0))}</div><div class="muted">Arrears (${owing.length} members)</div></div>
@@ -675,15 +727,15 @@ function vReports(){
  <div class="grid">
  <div class="card"><h3>Registrations &amp; payments</h3><div class="scroll"><table><tr><th>Member</th><th>Type</th><th>Amount</th><th>Status</th></tr>
  ${S.registrations.slice(0,8).map(r=>`<tr><td>${esc(mName(r.member))}</td><td>${esc(r.type)}</td><td>${money(r.amount)}</td><td>${esc(r.status)}</td></tr>`).join("")}</table></div>
- <button class="btn small" onclick="exportReport('registrations')">CSV</button> <button class="btn small sec" onclick="exportReport('registrations','xls')">XLS</button></div>
+ <button class="btn small" onclick="exportReport('registrations')">CSV</button> <button class="btn small sec" onclick="exportReport('registrations','xlsx')">XLSX</button></div>
  <div class="card"><h3>Membership by type</h3>${Object.entries(byType).map(([t,c])=>`<p>${esc(t)} <span class="pill" style="float:right">${c}</span></p>`).join("")}
  <p class="muted small">Good standing: ${S.members.filter(standing).length} of ${S.members.length}</p>
- <button class="btn small" onclick="exportReport('members')">Members CSV</button></div>
+ <button class="btn small" onclick="exportReport('members')">Members CSV</button> <button class="btn small sec" onclick="exportReport('members','xlsx')">XLSX</button></div>
  <div class="card"><h3>Arrears</h3>${owing.map(m=>`<p>${esc(m.name)} <span style="float:right"><strong>${money(m.balance)}</strong></span></p>`).join("")||'<p class="muted">None.</p>'}
- <button class="btn small" onclick="exportReport('arrears')">Arrears CSV</button></div>
+ <button class="btn small" onclick="exportReport('arrears')">Arrears CSV</button> <button class="btn small sec" onclick="exportReport('arrears','xlsx')">XLSX</button></div>
  <div class="card"><h3>Ice utilization</h3>${RES.slice(0,6).map(r=>{const h=S.bookings.filter(b=>b.res===r).reduce((a,b)=>a+(b.end-b.start),0);
   return `<p>${r} <span class="pill" style="float:right">${h}h</span></p>`}).join("")}
- <button class="btn small" onclick="exportReport('utilization')">Utilization CSV</button></div></div>`;
+ <button class="btn small" onclick="exportReport('utilization')">Utilization CSV</button> <button class="btn small sec" onclick="exportReport('utilization','xlsx')">XLSX</button></div></div>`;
 }
 function exportReport(kind,fmt){if(!guardExport(can.gm(),"report "+kind))return;
  let rows;
@@ -691,7 +743,7 @@ function exportReport(kind,fmt){if(!guardExport(can.gm(),"report "+kind))return;
  else if(kind==="members")rows=[["Name","Email","Type","Role","Balance","Standing"],...S.members.map(m=>[m.name,m.email,m.type,m.role,m.balance,standing(m)?"Good":"Not good"])];
  else if(kind==="arrears")rows=[["Member","Email","Balance"],...S.members.filter(m=>m.balance>0).map(m=>[m.name,m.email,m.balance])];
  else rows=[["Resource","Booked hours"],...RES.map(r=>[r,S.bookings.filter(b=>b.res===r).reduce((a,b)=>a+(b.end-b.start),0)])];
- if(fmt==="xls")download(kind+".xls",toXLS(rows),"application/vnd.ms-excel",true);else download(kind+".csv",toCSV(rows),"text/csv",true);
+ downloadRows(kind,rows,fmt);
  toast(kind+" exported");
 }
 function vAdmin(){
@@ -721,12 +773,12 @@ function rolloverBox(){modal(`<h3>Season rollover (mock)</h3><ol>
 function vAudit(){
  if(!can.admin())return memberMenu()+`<div class="card empty">Audit log is for administrators.</div>`;
  return memberMenu()+`<h2 class="page">Audit Log</h2><p class="muted">Every change, who and when. This is the trail CCM doesn't have.</p>
- <button class="btn small" onclick="exportAudit()">Export CSV</button>
+ <button class="btn small" onclick="exportAudit()">Export CSV</button> <button class="btn small sec" onclick="exportAudit('xlsx')">XLSX</button>
  <div class="scroll"><table><tr><th>When</th><th>Who</th><th>What</th></tr>
  ${S.audit.map(a=>`<tr><td class="small">${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join("")}</table></div>`;
 }
-function exportAudit(){if(!guardExport(can.admin(),"audit log"))return;
- download("audit-log.csv",toCSV([["When","Who","What"],...S.audit.map(a=>[a.when,a.who,a.what])]),"text/csv",true);toast("Audit CSV downloaded")}
+function exportAudit(fmt){if(!guardExport(can.admin(),"audit log"))return;
+ downloadRows("audit-log",[["When","Who","What"],...S.audit.map(a=>[a.when,a.who,a.what])],fmt);toast("Audit log exported")}
 const VIEWS={home:vHome,about:vAbout,rentals:vRentals,proshop:vProshop,contact:vContact,join:vJoin,dashboard:vDashboard,
  calendar:vCalendar,leagues:vLeagues,league:vLeague,members:vMembers,member:vMember,register:vRegister,bar:vBar,
  events:vEvents,email:vEmail,reports:vReports,admin:vAdmin,audit:vAudit};
