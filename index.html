@@ -306,7 +306,7 @@ function memberMenu(){
  if(!S.loggedIn)return "";
  const items=[["dashboard","Dashboard"],["calendar","Ice Calendar"],["leagues","Leagues"],["members","Members"],["register","Register"],["bar","Bar Account"],["events","Events"]];
  if(can.manage())items.push(["email","Email"]);
- if(can.gm())items.push(["reports","Reports"]);
+ if(can.gm())items.push(["barops","Bar Operations"],["reports","Reports"]);
  if(can.admin())items.push(["admin","Admin"],["audit","Audit Log"]);
  return `<div class="tabs">${items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`;
 }
@@ -576,7 +576,7 @@ function vDashboard(){
  const m=me(),arrears=S.members.filter(x=>x.balance>0),myGames=S.games.filter(g=>S.teams.some(t=>(t.id===g.home||t.id===g.away)&&t.roster.some(r=>r.member===m.id))).slice(0,5);
  let extra="";
  if(isConvenor())extra+=`<div class="card"><h3>Convenor — your leagues</h3><p class="muted">${S.spares.filter(x=>myLeagues().includes(x.league)).length} spares listed · ${S.freeAgents.filter(x=>myLeagues().includes(x.league)).length} free agents in your leagues</p><button class="btn small" onclick="go('leagues')">Manage leagues</button></div>`;
- if(can.gm())extra+=`<div class="card"><h3>GM</h3><p class="muted">${arrears.length} members with balances totalling ${money(arrears.reduce((a,x)=>a+x.balance,0))} · ${S.bookings.length} bookings this view</p><button class="btn small" onclick="go('reports')">Reports</button> <button class="btn small sec" onclick="go('bar')">House accounts</button></div>`;
+ if(can.gm())extra+=`<div class="card"><h3>GM</h3><p class="muted">${arrears.length} members with balances totalling ${money(arrears.reduce((a,x)=>a+x.balance,0))} · ${S.bookings.length} bookings this view</p><button class="btn small" onclick="go('reports')">Reports</button> <button class="btn small sec" onclick="go('bar')">House accounts</button> <button class="btn small sec" onclick="go('barops')">Bar Operations</button></div>`;
  if(can.admin())extra+=`<div class="card"><h3>Admin</h3><p class="muted">Season ${S.season} · ${S.members.length} members (demo scale) · ${S.audit.length} audit entries</p><button class="btn small" onclick="go('admin')">System admin</button></div>`;
  return memberMenu()+`<h2 class="page">Welcome, ${esc(m.name.split(" ")[0])}</h2><p class="muted">Season ${S.season} · viewing as ${S.role}</p>
  ${standing(m)?"":`<div class="notice bad">Your account has a balance of <strong>${money(m.balance)}</strong>. Members must be paid up to be in good standing (By-law 2.12(f)). <button class="btn small red" onclick="go('bar')">Pay now (mock)</button></div>`}
@@ -909,6 +909,75 @@ function statementBox(memberId){if(!(can.gm()||(S.loggedIn&&memberId===S.userId)
 function exportStatement(memberId,fmt){if(!guardExport(can.gm(),"statement export"))return;const chs=S.charges.filter(c=>c.member===memberId);
  downloadRows("statement-"+memberId,[["Date","Description","Amount"],...chs.map(c=>[c.date,c.desc,c.amount])],fmt);toast("Statement exported")}
 function statementsRun(){if(!can.gm()){denyExport("statements run");return}const n=S.members.filter(x=>x.balance>0).length;audit("Statements run emailed to "+n+" members (mock)");save();toast("Statements emailed to "+n+" members (mock)")}
+// Bar Operations (GM/Admin only): POS product-mix reporting. ALL figures fictional demo data
+// at a similar scale to a real month — no real club financials in this demo.
+const BAROPS_PERIODS={"2026-12":"December 2026 (demo)","2026-11":"November 2026 (demo)","2026-10":"October 2026 (demo)"};
+const BAROPS_ITEMS=[ // [item, category, department, qty, unit price] — fictional
+ ["Pop (fountain)","Soft / hot drinks","Bar",480,1.75],["House Lager — 20oz pint","Draught / tall cans","Bar",410,6.75],
+ ["Hot Chocolate","Soft / hot drinks","Bar",175,1.75],["Coffee — Large","Soft / hot drinks","Bar",150,1.75],
+ ["Juice","Soft / hot drinks","Bar",128,2.25],["Dark Ale — 20oz","Draught / tall cans","Bar",121,7.75],
+ ["Cola — can","Soft / hot drinks","Bar",118,1.00],["Whisky A — 1oz","Spirits / cocktails","Bar",104,5.50],
+ ["Tall Can Lager","Draught / tall cans","Bar",102,6.25],["Local IPA — 20oz","Draught / tall cans","Bar",98,6.75],
+ ["Spiced Rum — 1oz","Spirits / cocktails","Bar",88,5.50],["White Rum — 1oz","Spirits / cocktails","Bar",84,5.50],
+ ["Wheat Beer — 20oz","Draught / tall cans","Bar",79,7.75],["Non-Alc Lager A","Non-alcoholic beer","Bar",76,4.75],
+ ["Pinot Grigio — 5oz","Wine","Bar",69,7.00],["Lager B — bottle","Packaged beer / cider / coolers","Bar",66,6.75],
+ ["Lager C — bottle","Packaged beer / cider / coolers","Bar",61,6.25],["Chips — Big Bag","Food / snacks","Bar",63,3.00],
+ ["Non-Alc Stout","Non-alcoholic beer","Bar",58,4.75],["Sports Drink","Soft / hot drinks","Bar",55,3.25],
+ ["Lager D — 20oz","Draught / tall cans","Bar",54,7.75],["Sparkling Water","Soft / hot drinks","Bar",49,2.75],
+ ["Seasonal Eggnog — 8oz","Soft / hot drinks","Bar",47,2.25],["Radler — can","Packaged beer / cider / coolers","Bar",46,6.25],
+ ["Stout — draught","Draught / tall cans","Bar",44,6.75],["Non-Alc Lager B","Non-alcoholic beer","Bar",41,4.75],
+ ["Hot Dog","Food / snacks","Bar",38,3.95],["Chocolate Bar","Food / snacks","Bar",37,2.65],
+ ["Sauvignon Blanc — 5oz","Wine","Bar",36,7.00],["Anniversary Pin (demo)","Rentals / fees / pins","Rentals & Fees",34,8.50],
+ ["Caesar","Spirits / cocktails","Bar",33,6.75],["Lager E — bottle","Packaged beer / cider / coolers","Bar",32,5.75],
+ ["Chocolate Milk — Large","Soft / hot drinks","Bar",31,3.75],["Non-Alc Wheat","Non-alcoholic beer","Bar",28,4.75],
+ ["Chardonnay — 5oz","Wine","Bar",26,7.00],["Gin — 1oz","Spirits / cocktails","Bar",24,5.50],
+ ["Vodka — 1oz","Spirits / cocktails","Bar",22,5.50],["Cabernet — 5oz","Wine","Bar",20,8.25],
+ ["Pitcher — House Lager","Draught / tall cans","Bar",18,18.50],["Cider — bottle","Packaged beer / cider / coolers","Bar",17,6.25],
+ ["Ice Rental — per sheet/hour","Rentals / fees / pins","Rentals & Fees",15,110.00],["Sausage Stick","Food / snacks","Bar",15,3.95],
+ ["Instructor Fee","Rentals / fees / pins","Rentals & Fees",8,75.00],["Rental Event (demo)","Rentals / fees / pins","Rentals & Fees",5,125.00],
+ ["Room Rental (demo)","Rentals / fees / pins","Rentals & Fees",2,300.00],
+ ["Demo Shoes — Size 10","Pro shop","Pro Shop",3,189.00],["Demo Broom — Carbon","Pro shop","Pro Shop",2,199.00],
+ ["Demo Gloves — M","Pro shop","Pro Shop",6,44.00],["Demo Gripper — L","Pro shop","Pro Shop",9,24.00],
+ ["Demo Pad — Oval","Pro shop","Pro Shop",7,28.00],["Demo Sleeve — Red","Pro shop","Pro Shop",5,19.00],
+ ["Demo Stopwatch","Pro shop","Pro Shop",4,29.00],["Demo Slider Disc Set","Pro shop","Pro Shop",3,47.00],
+ ["Shot (modifier)","Zero-price modifiers","Bar",265,0],["Neat (modifier)","Zero-price modifiers","Bar",42,0],
+ ["Rocks (modifier)","Zero-price modifiers","Bar",23,0]];
+function baropsData(period){const f=period==="2026-11"?0.88:period==="2026-10"?0.76:1;
+ return BAROPS_ITEMS.map(([item,cat,dept,qty,price])=>{const q=Math.round(qty*f);return{item,cat,dept,qty:q,sales:+(q*price).toFixed(2),price}}).sort((a,b)=>b.qty-a.qty)}
+function vBarOps(){
+ if(!can.gm()){audit("Denied Bar Operations view ("+(S.loggedIn?S.role:"Public")+")");
+  return memberMenu()+`<div class="card empty">Bar Operations is a GM/Admin view. Members see their own bar account only.</div>`}
+ const period=params.period||"2026-12",rows=baropsData(period);
+ const sold=rows.filter(r=>r.price>0),mods=rows.filter(r=>r.price===0);
+ const totSales=sold.reduce((a,r)=>a+r.sales,0),totQty=sold.reduce((a,r)=>a+r.qty,0);
+ const cats={};sold.forEach(r=>{const c=cats[r.cat]||(cats[r.cat]={cat:r.cat,dept:r.dept,qty:0,sales:0});c.qty+=r.qty;c.sales+=r.sales});
+ const catRows=Object.values(cats).sort((a,b)=>b.sales-a.sales);
+ const pct=(x,t)=>(100*x/t).toFixed(1)+"%";
+ return memberMenu()+`<h2 class="page">Bar Operations <span class="pill warn">GM/Admin only · demo data</span></h2>
+ <p class="muted">POS product mix for the period — fictional demo figures at a realistic scale. Departments are separated so pro shop and rentals never distort bar performance; zero-price modifiers are excluded from item counts.</p>
+ <div class="row"><span><label>Period</label><select onchange="go('barops',{period:this.value})">${Object.entries(BAROPS_PERIODS).map(([v,l])=>`<option value="${v}" ${v===period?"selected":""}>${l}</option>`).join("")}</select></span>
+ <span><label>Export product mix</label><button class="btn small" onclick="exportBarOps('${period}')">CSV</button> <button class="btn small sec" onclick="exportBarOps('${period}','xlsx')">XLSX</button></span></div>
+ <div class="kpi">
+ <div class="card"><div class="stat">${money(totSales)}</div><div class="muted">Net sales (all departments)</div></div>
+ <div class="card"><div class="stat">${totQty.toLocaleString()}</div><div class="muted">Items sold (excl. ${mods.reduce((a,r)=>a+r.qty,0)} modifiers)</div></div>
+ <div class="card"><div class="stat">${money(totSales/totQty)}</div><div class="muted">Average item price</div></div>
+ <div class="card"><div class="stat" style="font-size:20px">${esc(catRows[0].cat)}</div><div class="muted">Top category · ${pct(catRows[0].sales,totSales)} of sales</div></div></div>
+ <h3 class="sec">Category rollup</h3><div class="scroll"><table><tr><th>Category</th><th>Department</th><th>Units</th><th>Net sales</th><th>% of sales</th><th>% of items</th></tr>
+ ${catRows.map(c=>`<tr><td>${esc(c.cat)}</td><td>${esc(c.dept)}</td><td>${c.qty.toLocaleString()}</td><td>${money(c.sales)}</td><td>${pct(c.sales,totSales)}</td><td>${pct(c.qty,totQty)}</td></tr>`).join("")}
+ <tr><td><strong>Total</strong></td><td></td><td><strong>${totQty.toLocaleString()}</strong></td><td><strong>${money(totSales)}</strong></td><td><strong>100%</strong></td><td><strong>100%</strong></td></tr></table></div>
+ <h3 class="sec">Top items</h3><div class="scroll"><table><tr><th>Menu item</th><th>Category</th><th>Qty</th><th>Net sales</th><th>% of sales</th><th>% of items</th></tr>
+ ${sold.slice(0,25).map(r=>`<tr><td>${esc(r.item)}</td><td>${esc(r.cat)}</td><td>${r.qty.toLocaleString()}</td><td>${money(r.sales)}</td><td>${pct(r.sales,totSales)}</td><td>${pct(r.qty,totQty)}</td></tr>`).join("")}</table></div>
+ <div class="grid">
+ <div class="card"><h3>Modifiers (prep stats)</h3><p class="muted">${mods.map(r=>`${esc(r.item)}: ${r.qty}`).join(" · ")}. Rung at $0 — counted here, never in item mix.</p></div>
+ <div class="card"><h3>Connect POS to unlock</h3><p class="muted">Margin / pour-cost % by category · keg &amp; case inventory and shrinkage · tender split (cash / card / house account) posting to member accounts · tax, discounts, comps and returns · sales by day and league night. Placeholders until the POS feed is connected.</p></div>
+ <div class="card"><h3>House accounts</h3><p class="muted">${S.members.filter(x=>x.balance>0).length} members owing ${money(S.members.reduce((a,x)=>a+x.balance,0))} in total (demo).</p><button class="btn small sec" onclick="go('bar')">Open house accounts &amp; arrears</button></div></div>`;
+}
+function exportBarOps(period,fmt){if(!guardExport(can.gm(),"bar operations product mix"))return;
+ const rows=baropsData(period).filter(r=>r.price>0);
+ const totSales=rows.reduce((a,r)=>a+r.sales,0),totQty=rows.reduce((a,r)=>a+r.qty,0);
+ downloadRows("bar-operations-"+period,[["Menu Item","Category","Department","Quantity","Net Sales","% of Sales","% of Items Sold"],
+ ...rows.map(r=>[r.item,r.cat,r.dept,r.qty,r.sales,+(r.sales/totSales).toFixed(4),+(r.qty/totQty).toFixed(4)])],fmt);
+ audit("Exported Bar Operations product mix "+period+" ("+(fmt||"csv")+")");toast("Product mix exported")}
 function eventDates(e){const ds=(Array.isArray(e.dates)&&e.dates.length?e.dates:[e.date]).filter(Boolean);return [...new Set(ds)].sort()}
 function fmtEventDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"})}
 function eventDateLabel(e){const ds=eventDates(e);if(ds.length===1)return fmtEventDate(ds[0]);
@@ -1113,7 +1182,7 @@ function exportAudit(fmt){if(!guardExport(can.admin(),"audit log"))return;
  downloadRows("audit-log",[["When","Who","What"],...S.audit.map(a=>[a.when,a.who,a.what])],fmt);toast("Audit log exported")}
 const VIEWS={home:vHome,curling:vCurling,join:vJoin,rates:vRates,regpolicy:vRegPolicy,rentalleagues:vRentalLeagues,learn:vLearn,curling101:vCurling101,tips:vTips,stick:vStick,yoga:vYoga,rentals:vRentals,banquets:vBanquets,meetingrooms:vMeetingRooms,about:vAbout,anniversary:vAnniversary,board:vBoard,conduct:vConduct,newsletters:vNewsletters,sponsorship:vSponsorship,sponsors:vSponsors,links:vLinks,proshop:vProshop,contact:vContact,privacy:vPrivacy,refund:vRefund,dashboard:vDashboard,
  calendar:vCalendar,leagues:vLeagues,league:vLeague,members:vMembers,member:vMember,register:vRegister,bar:vBar,
- events:vEvents,email:vEmail,reports:vReports,admin:vAdmin,audit:vAudit};
+ events:vEvents,email:vEmail,reports:vReports,admin:vAdmin,audit:vAudit,barops:vBarOps};
 function render(){
  $("#mainnav").innerHTML=navHTML();$("#userbar").innerHTML=userbarHTML();
  $("#app").innerHTML=(VIEWS[view]||vHome)();
