@@ -66,6 +66,33 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
 .searchbox{position:relative}.searchres{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:50;overflow:hidden}
 .searchres div{padding:10px 14px;cursor:pointer}.searchres div:hover{background:var(--ice2)}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero h1{font-size:30px}.cal{grid-template-columns:44px repeat(7,minmax(74px,1fr));overflow-x:auto}nav.main{margin-left:0}}
+
+/* App Shell (Ron, Dec 31 2026): fixed left sidebar for logged-in views; Personal Dashboard front. */
+.shell{display:grid;grid-template-columns:228px minmax(0,1fr);gap:22px;align-items:start}
+.sidenav{position:sticky;top:104px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 12px}
+.sidenav .who{padding:2px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.sidenav .who .nm{font-weight:800;font-size:16px;color:var(--granite)}
+.sidenav nav{display:flex;flex-direction:column;gap:2px}
+.sidenav nav button{font:inherit;text-align:left;background:none;border:0;padding:11px 12px;border-radius:9px;font-weight:650;color:var(--granite2);cursor:pointer;min-height:44px;width:100%}
+.sidenav nav button:hover{background:var(--ice2)}
+.sidenav nav button.active{background:var(--blue);color:#fff}
+.sidenav .foot{border-top:1px solid var(--line);margin-top:10px;padding:10px 8px 2px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.shellmain{min-width:0}
+.dashgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;margin:14px 0}
+.dashgrid .card{margin:0;display:flex;flex-direction:column}
+.dashgrid .card .grow{flex:1}
+.dashgrid .card h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:10px}
+.bigstat{font-size:30px;font-weight:800;color:var(--blue2);line-height:1.1}
+.ditem{padding:8px 0;border-bottom:1px solid var(--line)}
+.ditem:last-child{border-bottom:0}
+@media(max-width:820px){
+ .shell{grid-template-columns:1fr}
+ .sidenav{position:static;padding:10px}
+ .sidenav .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:8px}
+ .sidenav nav{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .sidenav nav button{white-space:nowrap;width:auto;min-height:40px}
+ .sidenav .foot{flex-direction:row;flex-wrap:wrap;align-items:center}
+}
 </style></head><body>
 <div class="demo">DEMO — public club content and real league/member scale, with fictional people. Nothing here is connected to club systems; payments and email are mocked.</div>
 <div class="topstrip"><div class="in"><span>99 Seagram Drive, Waterloo, Ontario N2L 3B6</span><span>Office Mon–Fri 9:00 AM – 4:00 PM · (519) 742-4281</span></div></div>
@@ -302,13 +329,26 @@ function loginBox(){modal(`<h3>Member Login (demo)</h3><p class="muted">Pick a d
 function doLogin(){const id=($("#loginUser")||{}).value;const m=S.members.find(x=>x.id===id)||S.members[0];S.userId=m.id;S.role=m.role||"Member";S.loggedIn=true;closeModal();go("dashboard");audit("Logged in");save();toast("Welcome, "+m.name)}
 function logout(){audit("Logged out");S.loggedIn=false;save();go("home")}
 function resetDemo(){confirmBox("Reset demo?","All demo changes will be replaced with the original seed data.",()=>{S=seed();save();go("home");toast("Demo reset")})}
-function memberMenu(){
- if(!S.loggedIn)return "";
+function memberMenu(){return ""} // Logged-in navigation is the App Shell sidebar (render/shellHTML); public views have no member menu.
+function shellNavItems(){
  const items=[["dashboard","Dashboard"],["calendar","Ice Calendar"],["leagues","Leagues"],["members","Members"],["register","Register"],["bar","Bar Account"],["events","Events"]];
  if(can.manage())items.push(["email","Email"]);
  if(can.gm())items.push(["barops","Bar Operations"],["reports","Reports"]);
  if(can.admin())items.push(["admin","Admin"],["audit","Audit Log"]);
- return `<div class="tabs">${items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`;
+ return items;
+}
+function shellHTML(content){
+ if(!S.loggedIn)return content;
+ const m=me();
+ const alias={league:"leagues",member:"members"};
+ const cur=alias[view]||view;
+ return `<div class="shell"><aside class="sidenav">
+ <div class="who"><div class="nm">${esc(m.name)}</div><div class="small muted">${esc(m.type)} · Season ${S.season}</div>
+ <div style="margin-top:6px">${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Balance '+money(m.balance)+'</span>'} <span class="pill grey">${esc(S.role)} view</span></div></div>
+ <nav>${shellNavItems().map(([v,l])=>`<button class="${cur===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</nav>
+ <div class="foot"><button class="btn sec small" onclick="go('home')">View public site</button>
+ <button class="btn ghost small" onclick="logout()">Log out</button></div>
+ </aside><div class="shellmain">${content}</div></div>`;
 }
 const SPONSORS=["Reids Chocolates","Doug Coulter Team","Cowan Insurance Group","Carlsberg","Goldline Curling","JDI Cleaning Services","Briarfield Gardens – Retirement Living"];
 function sectionMenu(section){
@@ -573,20 +613,61 @@ function vRefund(){return `<h2 class="page">Refund Policy</h2>
 <p class="muted">Contact the club office at info@kwgranite.com or 519-742-4281 to discuss a refund.</p></div>`}
 function vDashboard(){
  if(!S.loggedIn)return vHome();
- const m=me(),arrears=S.members.filter(x=>x.balance>0),myGames=S.games.filter(g=>S.teams.some(t=>(t.id===g.home||t.id===g.away)&&t.roster.some(r=>r.member===m.id))).slice(0,5);
+ const m=me();
+ const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+ const dateLine=new Date().toLocaleDateString("en-CA",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ // My next game: soonest upcoming game for a team I'm on (fall back to my most recent game).
+ const myTeamIds=new Set(S.teams.filter(t=>t.roster.some(r=>r.member===m.id)).map(t=>t.id));
+ const myGames=S.games.filter(g=>myTeamIds.has(g.home)||myTeamIds.has(g.away)).sort((a,b)=>a.date.localeCompare(b.date));
+ const nextGame=myGames.find(g=>g.date>=todayStr())||myGames[myGames.length-1];
+ const gameCard=nextGame?(()=>{const mine=myTeamIds.has(nextGame.home)?nextGame.home:nextGame.away,opp=mine===nextGame.home?nextGame.away:nextGame.home;
+  return `<p class="bigstat" style="font-size:20px">${esc(nextGame.date)} · ${esc(nextGame.time||"")}</p>
+  <p><strong>${esc(tName(mine))}</strong> vs ${esc(tName(opp))}<br><span class="muted">${esc(lName(nextGame.league))} · ${esc(nextGame.sheet)}${nextGame.homeScore!=null?" · Final "+nextGame.homeScore+"–"+nextGame.awayScore:""}</span></p>
+  <p><button class="btn small" onclick="go('league',{id:'${nextGame.league}'})">League page</button> <button class="btn small sec" onclick="go('calendar')">Ice calendar</button></p>`})()
+  :'<p class="muted">No games scheduled for your teams yet.</p><p><button class="btn small" onclick="go(\'leagues\')">Browse leagues</button></p>';
+ // Today's ice (only what this role may see).
+ const tB=visibleBookings().filter(b=>b.date===todayStr()).sort((a,b)=>a.start-b.start);
+ const iceCard=tB.length?tB.slice(0,5).map(b=>`<div class="ditem"><strong>${esc(b.res)}</strong> · ${fmtH(b.start)}–${fmtH(b.end)}<br><span class="muted">${esc(b.title)}</span></div>`).join("")+(tB.length>5?`<p class="small muted">+ ${tB.length-5} more bookings today</p>`:"")
+  :'<p class="muted">No bookings on the ice today.</p>';
+ // My leagues: teams I'm rostered on.
+ const myTeams=S.teams.filter(t=>t.roster.some(r=>r.member===m.id));
+ const leagueCard=myTeams.length?[...new Map(myTeams.map(t=>[t.league,t])).values()].map(t=>{const l=S.leagues.find(x=>x.id===t.league)||{};
+  return `<div class="ditem"><strong>${esc(l.name||t.league)}</strong><br><span class="muted">${esc(t.name)} · ${esc(l.day||"")} ${esc(l.time||"")} · Convenor ${esc(l.convenor||"—")}</span></div>`}).join("")
+  :'<p class="muted">You are not on a team roster yet.</p>';
+ // Bar account: balance + latest charges.
+ const myCharges=S.charges.filter(c=>c.member===m.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+ const barCard=`<p class="bigstat">${money(m.balance)}</p><p class="muted">${standing(m)?"Paid up — you are in good standing (By-law 2.12(f)).":"A balance owing affects good standing (By-law 2.12(f))."}</p>
+ ${myCharges.length?myCharges.map(c=>`<div class="ditem"><span class="muted">${esc(c.date)}</span> · ${esc(c.desc)} — <strong>${money(c.amount)}</strong></div>`).join(""):'<p class="muted small">No charges this season.</p>'}
+ <p><button class="btn small" onclick="go('bar')">Statement &amp; pay</button></p>`;
+ // My events: event registrants are stored by (fictional) name/email.
+ const myRegs=S.registrants.filter(r=>r.name===m.name);
+ const myEvents=myRegs.map(r=>S.events.find(e=>e.id===r.event)).filter(Boolean);
+ const evCard=myEvents.length?myEvents.map(e=>`<div class="ditem"><strong>${esc(e.name)}</strong><br><span class="muted">${eventDateLabel(e)} · ${money(e.price)} · ${esc((myRegs.find(r=>r.event===e.id)||{}).status||"")}</span></div>`).join("")
+  :'<p class="muted">You are not registered for any events yet.</p>';
  let extra="";
+ const arrears=S.members.filter(x=>x.balance>0);
  if(isConvenor())extra+=`<div class="card"><h3>Convenor — your leagues</h3><p class="muted">${S.spares.filter(x=>myLeagues().includes(x.league)).length} spares listed · ${S.freeAgents.filter(x=>myLeagues().includes(x.league)).length} free agents in your leagues</p><button class="btn small" onclick="go('leagues')">Manage leagues</button></div>`;
  if(can.gm())extra+=`<div class="card"><h3>GM</h3><p class="muted">${arrears.length} members with balances totalling ${money(arrears.reduce((a,x)=>a+x.balance,0))} · ${S.bookings.length} bookings this view</p><button class="btn small" onclick="go('reports')">Reports</button> <button class="btn small sec" onclick="go('bar')">House accounts</button> <button class="btn small sec" onclick="go('barops')">Bar Operations</button></div>`;
  if(can.admin())extra+=`<div class="card"><h3>Admin</h3><p class="muted">Season ${S.season} · ${S.members.length} members (demo scale) · ${S.audit.length} audit entries</p><button class="btn small" onclick="go('admin')">System admin</button></div>`;
- return memberMenu()+`<h2 class="page">Welcome, ${esc(m.name.split(" ")[0])}</h2><p class="muted">Season ${S.season} · viewing as ${S.role}</p>
- ${standing(m)?"":`<div class="notice bad">Your account has a balance of <strong>${money(m.balance)}</strong>. Members must be paid up to be in good standing (By-law 2.12(f)). <button class="btn small red" onclick="go('bar')">Pay now (mock)</button></div>`}
- <div class="kpi"><div class="card"><div class="stat">${S.members.length}</div><div class="muted">Members (demo scale)</div></div>
- ${can.gm()?`<div class="card"><div class="stat">${S.members.filter(standing).length}</div><div class="muted">In good standing</div></div>`:`<div class="card"><div class="stat">${S.leagues.length}</div><div class="muted">Leagues</div></div>`}
- <div class="card"><div class="stat">${S.events.length}</div><div class="muted">Upcoming events</div></div>
- <div class="card"><div class="stat">${money(m.balance)}</div><div class="muted">Your balance</div></div></div>
- <div class="grid"><div class="card"><h3>Your upcoming games</h3>${myGames.length?myGames.map(g=>`<p>${g.date} · ${esc(lName(g.league))}<br><span class="muted">${esc(tName(g.home))} vs ${esc(tName(g.away))} · ${esc(g.sheet)}</span></p>`).join(""):'<p class="muted">No games scheduled for your teams yet.</p>'}</div>
- <div class="card"><h3>Quick actions</h3><p><button class="btn small" onclick="go('calendar')">Book ice</button> <button class="btn small sec" onclick="go('register')">Register / renew</button></p>
- <p><button class="btn small sec" onclick="go('events')">Events</button> <button class="btn small sec" onclick="go('bar')">Bar account</button></p></div>${extra}</div>`;
+ const upEvents=[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).slice(0,3);
+ return `<h2 class="page">${greet}, ${esc(m.name.split(" ")[0])}</h2>
+ <p class="muted">${dateLine} · Season ${S.season} · ${esc(m.type)} · viewing as ${S.role}</p>
+ ${standing(m)?`<div class="notice ok">You are in <strong>good standing</strong> — your bar/house account is paid up.</div>`:`<div class="notice bad">Your account has a balance of <strong>${money(m.balance)}</strong>. Members must be paid up to be in good standing (By-law 2.12(f)). <button class="btn small red" onclick="go('bar')">Pay now (mock)</button></div>`}
+ <div class="dashgrid">
+ <div class="card"><h3>My Next Game</h3><div class="grow">${gameCard}</div></div>
+ <div class="card"><h3>Today's Ice</h3><div class="grow">${iceCard}</div><p><button class="btn small sec" onclick="go('calendar')">Full ice calendar</button></p></div>
+ <div class="card"><h3>My Leagues</h3><div class="grow">${leagueCard}</div><p><button class="btn small sec" onclick="go('leagues')">All leagues</button></p></div>
+ <div class="card"><h3>Bar Account</h3><div class="grow">${barCard}</div></div>
+ <div class="card"><h3>My Events</h3><div class="grow">${evCard}</div><p><button class="btn small sec" onclick="go('events')">Browse events</button></p></div>
+ <div class="card"><h3>Quick Actions</h3><div class="grow"><p><button class="btn small" onclick="go('calendar')">Book ice</button></p><p><button class="btn small sec" onclick="go('register')">Register / renew</button></p><p><button class="btn small sec" onclick="go('members')">Member directory</button></p></div></div>
+ ${extra}
+ </div>
+ <h3 class="sec">Club notices</h3>
+ <div class="dashgrid">
+ <div class="card"><h3>Holiday hours</h3><p>Dec 24 closes at 12:00 PM. Closed Dec 25 through Jan 1, 2027 inclusive. Regular programs return Jan 2, 2027.</p><p class="muted small">Office Mon–Fri 9:00 AM – 4:00 PM.</p></div>
+ <div class="card"><h3>December newsletter</h3><p>The December issue is out, with back issues available.</p><p><button class="btn small sec" onclick="go('newsletters')">Newsletters</button></p></div>
+ <div class="card"><h3>Coming up</h3>${upEvents.map(e=>`<div class="ditem"><strong>${esc(e.name)}</strong><br><span class="muted">${eventDateLabel(e)} · ${seatsLeft(e)} spots left</span></div>`).join("")}<p><button class="btn small sec" onclick="go('events')">All events</button></p></div>
+ </div>`;
 }
 </script>
 <script>
@@ -1185,7 +1266,7 @@ const VIEWS={home:vHome,curling:vCurling,join:vJoin,rates:vRates,regpolicy:vRegP
  events:vEvents,email:vEmail,reports:vReports,admin:vAdmin,audit:vAudit,barops:vBarOps};
 function render(){
  $("#mainnav").innerHTML=navHTML();$("#userbar").innerHTML=userbarHTML();
- $("#app").innerHTML=(VIEWS[view]||vHome)();
+ $("#app").innerHTML=shellHTML((VIEWS[view]||vHome)());
 }
 render();
 </script>

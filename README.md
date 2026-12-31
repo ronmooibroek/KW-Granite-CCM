@@ -25,8 +25,18 @@ visit `http://localhost:8000`. State persists in `localStorage`
 
 ### Board demo path (~5 minutes)
 1. **Home** — public site mirroring kwgranite.com: 100th Anniversary, December newsletter, swag store, holiday hours, sponsors. Browse Curling / Club Events / Facility Rentals / Our Club submenus for the full public content.
-2. **Member Login** — pick Alex Demo1 (Admin). Dashboard per role; use
-   "View as" Member/Convenor/GM/Admin to show visibility differences.
+2. **Member Login** — pick Alex Demo1 (Admin). You land on the **Personal
+   Dashboard** (structure chosen by Ron, Dec 31, 2026: Personal Dashboard in
+   front, App Shell behind it): greeting + good-standing status, then personal
+   cards — My Next Game, Today's Ice, My Leagues, Bar Account (balance +
+   latest charges), My Events — with club notices below. Every logged-in view
+   sits in the **App Shell**: a fixed left sidebar (Dashboard, Ice Calendar,
+   Leagues, Members, Register, Bar Account, Events, plus Email for convenors+,
+   Bar Operations/Reports for GM/Admin, Admin/Audit for Admin) with the
+   current section highlighted; on narrow screens the sidebar collapses to a
+   top horizontal scroll nav. Logged-out visitors keep the classic public
+   top-nav site. Use "View as" Member/Convenor/GM/Admin to show visibility
+   differences.
 3. **Ice Calendar** — week + day-by-sheet views (ice sheets only for public/member/convenor; switch View as GM/Admin to see Meeting Room, Banquet Hall and Bar bookings too); tap a slot to book; try
    double-booking Sheet A Monday 7 PM (blocked); book inside Wednesday Night
    Men block (intrusion warning); download iCal; change log below.
@@ -42,7 +52,7 @@ visit `http://localhost:8000`. State persists in `localStorage`
 
 ## What's built (all working in-browser)
 Public website mirroring the live menu (Home; Curling: Become a Member, Rates 2026-2027, Leagues, Registration Policy, Rental Leagues, Learn to Curl, Curling 101, Tips, Delivery Stick; Club Events: Club Calendar, Bonspiel & Event Registration, Yoga; Facility Rentals: Ice/Banquets/Meeting Rooms; Our Club: About, 100th Anniversary, Board (demo names), Code of Conduct, Newsletters, Sponsorship, Sponsors, Links; Pro Shop; Privacy/Refund) ·
-mock login + role switcher with real visibility · role dashboards · calendar
+mock login + role switcher with real visibility · personal dashboard (per-member cards from their own games/leagues/balance/event registrations) inside an App Shell sidebar for all logged-in views · calendar
 week/day, book/edit/cancel, conflict blocking, league-block intrusion warning,
 maintenance blocks, iCal download, utilization, change log · leagues with
 divisions/teams/rosters, round-robin generation, results → live standings,
@@ -63,7 +73,7 @@ Stripe checkout/refunds (no charge), email sending/opens, authentication
 all data. XLSX export is a real Office Open XML workbook generated in-browser (no library); every export offers CSV and XLSX.
 
 ## Verification
-Headless Node suite 28/28 (Dec 30, 2026 upgrade): exact member-type counts
+Headless jsdom suite 45/45 (Dec 31, 2026, dashboard + app-shell restructure): all 40 views render for public/member/convenor/GM/admin, sidebar present and navigable for every role (absent when logged out), dashboard cards verified against the logged-in member's own data (next game league/sheet from their roster, leagues listed, balance identical to the Bar page), Bar Operations/Reports denials still audit-logged, member export denial audit-logged, GM CSV/XLSX and BarOps XLSX exports download, ice-only calendar for member/convenor, facility calendar for GM. Earlier suite 28/28 (Dec 30, 2026 upgrade): exact member-type counts
 (566), exact league team/rostered counts (18 leagues, 281 teams, no member
 rostered twice in a league), 581 paid registrations, 5 events at live
 registered counts (68/5/19/72/2), all 39 views render for public/member/
