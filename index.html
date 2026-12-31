@@ -117,7 +117,7 @@ function seed(){
  const events=[
   {id:"e1",name:"Winterlude Bonspiel (Demo)",date:"2027-01-16",dates:["2027-01-16","2027-01-17"],price:60,cap:32,desc:"Two-day open bonspiel, lunch included both days.",coupon:"EARLY10",discount:10,sheets:["Sheet A","Sheet B","Sheet C","Sheet D"],start:9,end:16},
   {id:"e2",name:"Family & Friends Jitney (Demo)",date:"2027-02-14",price:25,cap:48,desc:"Bring a friend, two short games, chili after.",coupon:"",discount:0,sheets:["Sheet A","Sheet B","Sheet C","Sheet D","Sheet E","Sheet F"],start:13,end:16},
-  {id:"e3",name:"100th Anniversary Dinner (Demo)",date:"2027-01-30",price:75,cap:10,desc:"Century celebration dinner and dance.",coupon:"MEMBER",discount:15,sheets:["Sheet A","Sheet B"],start:17,end:22}];
+  {id:"e3",name:"100th Anniversary Dinner (Demo)",date:"2027-01-30",price:75,cap:10,desc:"Century celebration dinner and dance.",coupon:"MEMBER",discount:15,noIce:true,sheets:[],start:null,end:null}];
  events.forEach(e=>{(e.dates||[e.date]).forEach(d=>e.sheets.forEach(sh=>bookings.push({id:"bk-"+e.id+"-"+d+"-"+sh.slice(-1),date:d,start:e.start,end:e.end,res:sh,title:e.name,type:"event",eventId:e.id,by:"GM Demo"})))});
  const registrants=[{id:"r1",event:"e1",name:"Alex Demo1",email:"alex.demo1@example.invalid",qty:4,amount:240,status:"Paid"},{id:"r2",event:"e3",name:"Blair Demo2",email:"blair.demo2@example.invalid",qty:2,amount:150,status:"Paid"},{id:"r3",event:"e3",name:"Casey Demo3",email:"casey.demo3@example.invalid",qty:8,amount:600,status:"Paid"}];
  const charges=[{id:"c1",member:"m4",date:"2026-12-20",desc:"Bar — league night",amount:42.50},{id:"c2",member:"m6",date:"2026-12-18",desc:"Bar — bonspiel tab",amount:118},{id:"c3",member:"m9",date:"2026-12-02",desc:"Bar charge",amount:15.69},{id:"c4",member:"m12",date:"2026-11-28",desc:"House account — event",amount:260},{id:"c5",member:"m16",date:"2026-12-21",desc:"Bar — league night",amount:73.25},{id:"c6",member:"m21",date:"2026-12-22",desc:"Pro shop (demo)",amount:31}];
@@ -315,7 +315,9 @@ function vDashboard(){
 <script>
 function weekStart(off){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+(off||0)*7);d.setHours(0,0,0,0);return d}
 const isoD=d=>d.toISOString().slice(0,10);
-const fmtH=h=>{const ap=h>=12?"PM":"AM";const hh=h%12===0?12:h%12;return hh+" "+ap};
+const fmtH=h=>{const ap=h>=12?"PM":"AM";const hh=Math.floor(h)%12===0?12:Math.floor(h)%12;const mm=Math.round((h-Math.floor(h))*60);return hh+(mm?":"+String(mm).padStart(2,"0"):"")+" "+ap};
+const hourToTime=h=>String(Math.floor(h)).padStart(2,"0")+":"+String(Math.round((h-Math.floor(h))*60)).padStart(2,"0");
+const timeToHour=t=>{const[a,b]=String(t||"").split(":").map(Number);return isNaN(a)?NaN:a+(b||0)/60};
 function conflict(date,start,end,res,ignoreId){return S.bookings.find(b=>b.id!==ignoreId&&b.date===date&&b.res===res&&start<b.end&&end>b.start)}
 function intrusion(date,start,end,res){
  if(!res.startsWith("Sheet"))return null;const dow=new Date(date+"T12:00:00").getDay();
@@ -397,7 +399,7 @@ function bookingBox(id){
 function cancelBooking(id){const b=S.bookings.find(x=>x.id===id);if(b&&b.eventId){toast("That ice is managed by its event — edit or delete the event instead");return}if(!b||!canSeeBooking(b)||(!isIceRes(b.res)&&!canSeeFacility())){audit("Denied facility-booking cancel ("+(S.loggedIn?S.role:"Public")+")");toast("Room and bar bookings are a GM/Admin view");return}confirmBox("Cancel booking?",esc(b.title)+" · "+esc(b.res)+" · "+b.date,()=>{S.bookings=S.bookings.filter(x=>x.id!==id);audit("Cancelled booking "+b.title+" "+b.date+" "+b.res);save();render();toast("Booking cancelled")})}
 function icalDownload(){if(!guardExport(can.gm(),"calendar iCal"))return;
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KW Granite Demo//EN"];
- S.bookings.forEach(b=>{const d=b.date.replace(/-/g,"");lines.push("BEGIN:VEVENT","UID:"+b.id+"@kwgranite.demo","DTSTART:"+d+"T"+String(b.start).padStart(2,"0")+"0000","DTEND:"+d+"T"+String(b.end).padStart(2,"0")+"0000","SUMMARY:"+b.title+" ("+b.res+")","END:VEVENT")});
+ S.bookings.forEach(b=>{const d=b.date.replace(/-/g,"");lines.push("BEGIN:VEVENT","UID:"+b.id+"@kwgranite.demo","DTSTART:"+d+"T"+hourToTime(b.start).replace(":","")+"00","DTEND:"+d+"T"+hourToTime(b.end).replace(":","")+"00","SUMMARY:"+b.title+" ("+b.res+")","END:VEVENT")});
  lines.push("END:VCALENDAR");download("kw-granite-calendar.ics",lines.join("\r\n"),"text/calendar",true);toast("iCal downloaded");
 }
 function standings(leagueId){
@@ -629,7 +631,7 @@ function eventDateLabel(e){const ds=eventDates(e);if(ds.length===1)return fmtEve
  const consecutive=ds.every((d,i)=>i===0||(new Date(d+"T12:00:00")-new Date(ds[i-1]+"T12:00:00"))===86400000);
  return ds.map(fmtEventDate).join(", ")+(consecutive?` (${ds.length} consecutive days)`:` (${ds.length} dates)`)}
 function eventSheets(e){return Array.isArray(e.sheets)?e.sheets.filter(sh=>RES.slice(0,6).includes(sh)):[]}
-function allocationLabel(e){const sh=eventSheets(e);if(!sh.length)return "No ice allocated";
+function allocationLabel(e){const sh=eventSheets(e);if(!sh.length)return "No ice needed";
  const letters=sh.map(x=>x.slice(-1));
  const consecutive=letters.every((l,i)=>i===0||l.charCodeAt(0)===letters[i-1].charCodeAt(0)+1);
  const sheets=sh.length===1?sh[0]:consecutive?`Sheets ${letters[0]}–${letters[letters.length-1]}`:"Sheets "+letters.join(", ");
@@ -655,6 +657,7 @@ function vEvents(){
  ${can.gm()?`<h3 class="sec">Registrants</h3><div class="scroll"><table><tr><th>Event</th><th>Name</th><th>Qty</th><th>Amount</th><th>Status</th></tr>
  ${S.registrants.map(r=>`<tr><td>${esc((S.events.find(e=>e.id===r.event)||{}).name||"")}</td><td>${esc(r.name)}</td><td>${r.qty}</td><td>${money(r.amount)}</td><td><span class="pill ${r.status==="Paid"?"ok":r.status==="Waitlist"?"warn":"grey"}">${esc(r.status)}</span></td></tr>`).join("")}</table></div>`:""}`;
 }
+function toggleEvIce(){const c=document.querySelector('input[name="evIceChoice"]:checked');const f=$("#evIceFields");if(f)f.style.display=c&&c.value==="ice"?"block":"none"}
 function syncEvDates(){window._evDates=[...document.querySelectorAll(".evDateInput")].map(i=>i.value)}
 function renderEvDates(){const box=$("#evDates");if(!box)return;
  box.innerHTML=window._evDates.map((d,i)=>`<div class="row" style="align-items:end"><span><label>${i===0?"Date":"Additional date"}</label><input class="evDateInput" type="date" value="${d}"></span>${window._evDates.length>1?`<span class="narrow"><button class="btn sec small" onclick="syncEvDates();window._evDates.splice(${i},1);renderEvDates()">Remove</button></span>`:""}</div>`).join("")}
@@ -668,11 +671,15 @@ function eventBox(id){const e=id?S.events.find(x=>x.id===id):null;
  <p class="small muted">Multi-day event? Add each date — consecutive or not.</p>
  <div class="row"><span class="narrow"><button class="btn sec small" onclick="addEvDate(true)">+ Next day</button></span>
  <span class="narrow"><button class="btn sec small" onclick="addEvDate(false)">+ Another date</button></span></div>
- <label>Ice allocation (required)</label>
+ <label>Ice allocation (required — choose one)</label>
+ <div class="row"><span class="narrow"><label style="font-weight:400"><input type="radio" name="evIceChoice" value="ice" ${e&&eventSheets(e).length?"checked":""} onchange="toggleEvIce()" style="width:auto"> Ice needed</label></span>
+ <span class="narrow"><label style="font-weight:400"><input type="radio" name="evIceChoice" value="none" ${e&&!eventSheets(e).length?"checked":""} onchange="toggleEvIce()" style="width:auto"> No ice needed</label></span></div>
+ <div id="evIceFields" style="display:${e&&eventSheets(e).length?"block":"none"}">
+ <label>Sheets required</label>
  <div class="row">${RES.slice(0,6).map(sh=>`<span class="narrow"><label style="font-weight:400"><input type="checkbox" class="evSheet" value="${sh}" ${e&&eventSheets(e).includes(sh)?"checked":""} style="width:auto"> ${sh.slice(-1)}</label></span>`).join("")}</div>
- <div class="row"><span><label>Ice start (hour, 24h)</label><input id="evStart" type="number" min="6" max="23" value="${e&&e.start!=null?e.start:9}"></span>
- <span><label>Ice end (hour, 24h)</label><input id="evEnd" type="number" min="7" max="24" value="${e&&e.end!=null?e.end:16}"></span></div>
- <p class="small muted">Saving books this ice on the calendar for every event date. Editing the event moves the bookings with it.</p>
+ <div class="row"><span><label>Ice needed from</label><input id="evStart" type="time" step="1800" value="${e&&e.start!=null?hourToTime(e.start):"09:00"}"></span>
+ <span><label>Ice needed until</label><input id="evEnd" type="time" step="1800" value="${e&&e.end!=null?hourToTime(e.end):"16:00"}"></span></div>
+ <p class="small muted">These times apply to every event date. Saving books this ice on the calendar for each date; editing the event moves the bookings with it.</p></div>
  <div class="row"><span><label>Price</label><input id="evPrice" type="number" value="${e?e.price:40}"></span>
  <span><label>Capacity</label><input id="evCap" type="number" value="${e?e.cap:32}"></span></div>
  <label>Description</label><textarea id="evDesc" rows="3">${e?esc(e.desc):""}</textarea>
@@ -689,17 +696,20 @@ function deleteEvent(id){if(!can.gm()){denyExport("event delete");return}const e
 function saveEvent(id,force){if(!can.gm()){denyExport("event edit");return}syncEvDates();
  const dates=[...new Set(window._evDates.filter(Boolean))].sort();
  if(!dates.length){toast("Add at least one date");return}
- const sheets=[...document.querySelectorAll(".evSheet")].filter(c=>c.checked).map(c=>c.value);
- const start=+$("#evStart").value,end=+$("#evEnd").value;
- if(!sheets.length){toast("Ice allocation is required — pick at least one sheet");return}
- if(!(end>start)){toast("Ice end must be after ice start");return}
- const data={name:$("#evName").value,date:dates[0],dates,sheets,start,end,price:+$("#evPrice").value,cap:+$("#evCap").value,desc:$("#evDesc").value,coupon:$("#evCoupon").value.trim(),discount:+$("#evDisc").value};
+ const choice=document.querySelector('input[name="evIceChoice"]:checked');
+ if(!choice){toast("Choose: ice needed, or no ice needed");return}
+ const noIce=choice.value==="none";
+ const sheets=noIce?[]:[...document.querySelectorAll(".evSheet")].filter(c=>c.checked).map(c=>c.value);
+ const start=noIce?null:timeToHour($("#evStart").value),end=noIce?null:timeToHour($("#evEnd").value);
+ if(!noIce&&!sheets.length){toast("Pick at least one sheet, or choose No ice needed");return}
+ if(!noIce&&!(end>start)){toast("Enter the times the ice is needed — until must be after from");return}
+ const data={name:$("#evName").value,date:dates[0],dates,noIce,sheets,start,end,price:+$("#evPrice").value,cap:+$("#evCap").value,desc:$("#evDesc").value,coupon:$("#evCoupon").value.trim(),discount:+$("#evDisc").value};
  const conflicts=eventConflicts(data,id||null);
  if(conflicts.length&&!force){confirmBox("Ice conflict","This allocation overlaps existing bookings:<br>"+conflicts.map(esc).join("<br>")+"<br><br>Save anyway and double-book that ice?",()=>saveEvent(id,true));return}
  let ev;if(id){ev=S.events.find(x=>x.id===id);Object.assign(ev,data)}else{ev={id:"e"+Date.now(),...data};S.events.push(ev)}
  const n=syncEventBookings(ev);
  audit((id?"Edited":"Created")+" event "+data.name+" ("+dates.join(", ")+", "+allocationLabel(ev)+") — "+n+" calendar bookings synced"+(conflicts.length?" (double-booked over "+conflicts.length+" conflict(s))":""));
- save();closeModal();render();toast("Event saved — "+n+" ice bookings on the calendar")}
+ save();closeModal();render();toast(noIce?"Event saved — no ice booked":"Event saved — "+n+" ice bookings on the calendar")}
 function eventRegBox(id){const e=S.events.find(x=>x.id===id);
  modal(`<h3>${esc(e.name)}</h3><p class="muted">${eventDateLabel(e)}<br>Ice: ${allocationLabel(e)} · ${money(e.price)} per person · ${seatsLeft(e)} spots left</p>
  <label>Name</label><input id="erName" value="${S.loggedIn?esc(me().name):""}">
