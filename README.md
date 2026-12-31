@@ -6,35 +6,42 @@ kwgranite.com public pages (nav labels, granite/ice colours, red/yellow rocks,
 99 Seagram Drive header/footer) — no club assets hotlinked; logo/hero are
 inline SVG. Principles: clean, easy, obvious flows, minimal complexity.
 
-**All data is fictional** (every person is a "Demo", emails `@example.invalid`),
-labelled DEMO in the UI. Nothing touches club systems.
+**Real public content, real scale, fictional people** (upgraded Dec 30, 2026 at
+Ron's direction). Public pages mirror kwgranite.com (Curling, Club Events,
+Facility Rentals, Our Club, Pro Shop — rates, policies, 100th Anniversary,
+sponsors, hours). Seed data matches real aggregate scale from CCM: **566
+members** by membership type, **18 published leagues** with real team and
+rostered-player counts (281 teams), 581 paid registrations, and the **5 real
+upcoming events** with live registered counts. Every person is fictional
+("… Demo###", emails `@example.invalid`); board roles carry demo names.
+Labelled DEMO in the UI. Nothing touches club systems.
 
 **Live demo:** https://ronmooibroek.github.io/KW-Granite-CCM/ (public repo, published Dec 30, 2026 at Ron's direction; spec and inventory are not in this repo).
 
 ## Run / demo
 Open the live demo above, open `index.html` in any browser, or `python3 -m http.server 8000` here and
 visit `http://localhost:8000`. State persists in `localStorage`
-(`kwg-poc-v2`); **Reset demo** (footer) restores seed data.
+(`kwg-poc-v3`); **Reset demo** (footer) restores seed data.
 
 ### Board demo path (~5 minutes)
-1. **Home** — public site: hero, events, leagues, rentals, join.
+1. **Home** — public site mirroring kwgranite.com: 100th Anniversary, December newsletter, swag store, holiday hours, sponsors. Browse Curling / Club Events / Facility Rentals / Our Club submenus for the full public content.
 2. **Member Login** — pick Alex Demo1 (Admin). Dashboard per role; use
    "View as" Member/Convenor/GM/Admin to show visibility differences.
 3. **Ice Calendar** — week + day-by-sheet views (ice sheets only for public/member/convenor; switch View as GM/Admin to see Meeting Room, Banquet Hall and Bar bookings too); tap a slot to book; try
    double-booking Sheet A Monday 7 PM (blocked); book inside Wednesday Night
    Men block (intrusion warning); download iCal; change log below.
-4. **Leagues → Monday Night Open** — standings, enter a result under Games,
+4. **Leagues → Monday Night Open** (42 teams, 173 rostered — real scale) — standings, enter a result under Games,
    standings move; generate round-robin; export/import games CSV; spares.
 5. **Register** — membership + leagues, HST calc, mock Stripe, receipt.
 6. **Bar Account** — charge a member (GM/Admin), standing flips to
    not-in-good-standing; pay mock, flips back; statement + arrears aging.
-7. **Events** — coupon, capacity, full event → waitlist, registrant CSV/XLSX.
+7. **Events** — the 5 real events (100th Bonspiel/Lunch/Dinner Dance, Founders, Crokispiel) at live registered counts; register, waitlist, registrant CSV/XLSX; edit an event's ice allocation and watch the calendar follow.
 8. **Email / Reports / Admin / Audit** — auto-derived lists, mock send with
-   stats; live reports with CSV/XLSXX; season/fees settings, user roles,
+   stats; live reports with CSV/XLSX; season/fees settings, user roles,
    rollover mock; full audit trail with export.
 
 ## What's built (all working in-browser)
-Public website (home/about/leagues/events/rentals/pro shop/contact/join) ·
+Public website mirroring the live menu (Home; Curling: Become a Member, Rates 2026-2027, Leagues, Registration Policy, Rental Leagues, Learn to Curl, Curling 101, Tips, Delivery Stick; Club Events: Club Calendar, Bonspiel & Event Registration, Yoga; Facility Rentals: Ice/Banquets/Meeting Rooms; Our Club: About, 100th Anniversary, Board (demo names), Code of Conduct, Newsletters, Sponsorship, Sponsors, Links; Pro Shop; Privacy/Refund) ·
 mock login + role switcher with real visibility · role dashboards · calendar
 week/day, book/edit/cancel, conflict blocking, league-block intrusion warning,
 maintenance blocks, iCal download, utilization, change log · leagues with
@@ -44,7 +51,7 @@ search/filter, profile edit, membership types/fees, good standing tied to
 balance, arrears, waitlist offer-spot · registration with tax calc, mock
 Stripe, receipt, mock refund · bar/house accounts: charge, statement,
 mock pay, statements run, arrears aging · events create/edit with multiple dates (consecutive or not) and a required ice-allocation choice (ice needed: sheets + from/until times, half-hours allowed; or explicit no-ice-needed) that auto-books the calendar and stays aligned — calendar-side edit/cancel of event ice is blocked, edit the event instead; conflicts need explicit double-book confirmation; deleting an event releases its ice; coupons,
-capacity/waitlist, registrant CSV/XLSXX export · email auto-lists, compose,
+capacity/waitlist, registrant CSV/XLSX export · email auto-lists, compose,
 mock send + open stats, templates · reports (revenue, membership, arrears,
 utilization) CSV/XLSX · admin settings, user/role management, season rollover
 mock · audit log + export · global search · toasts/confirm dialogs/empty
@@ -56,15 +63,21 @@ Stripe checkout/refunds (no charge), email sending/opens, authentication
 all data. XLSX export is a real Office Open XML workbook generated in-browser (no library); every export offers CSV and XLSX.
 
 ## Verification
-JS syntax check passed. Headless runtime suite: 36/36 — all 19 views render,
-login, conflict + intrusion detection, standings compute, result → standings,
-charge → standing flip → pay → restored, registration recorded, full-event
-waitlist, round-robin generation, CSV/XLSX content, email lists, role denial,
-persistence. Served locally HTTP 200 (81 KB). No real-phone visual check yet —
-eyeball before showing the board.
+Headless Node suite 28/28 (Dec 30, 2026 upgrade): exact member-type counts
+(566), exact league team/rostered counts (18 leagues, 281 teams, no member
+rostered twice in a league), 581 paid registrations, 5 events at live
+registered counts (68/5/19/72/2), all 39 views render for public/member/
+convenor/GM/admin, list rendering capped at 100 rows, ice-only calendar for
+public/member/convenor, export permissions, event↔ice sync incl. multi-date
+and no-ice release, XLSX validated with openpyxl, state JSON ~379 KB.
+Grep confirms no real board surnames and no kwgranite.com emails other than
+info@/gm@/proshop@. No real-phone visual check yet — eyeball before showing
+the board.
 
 ## Known gaps
-No backend/database/multi-user sync; no real auth/MFA; bar POS workflow
+About/Newsletters pages are thin on the live site (no extractable body), so
+the demo carries summaries; sponsor logos are name pills, not images; no
+pickleball page exists publicly (noted on Ice Rentals). No backend/database/multi-user sync; no real auth/MFA; bar POS workflow
 illustrative pending discovery; standings points are simple W2/T1 (league
 points systems vary); calendar is hourly slots, not minute-level; month view
 not included; accessibility pass still needed.

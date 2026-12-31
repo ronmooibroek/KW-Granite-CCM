@@ -67,7 +67,7 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
 .searchres div{padding:10px 14px;cursor:pointer}.searchres div:hover{background:var(--ice2)}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero h1{font-size:30px}.cal{grid-template-columns:44px repeat(7,minmax(74px,1fr));overflow-x:auto}nav.main{margin-left:0}}
 </style></head><body>
-<div class="demo">DEMO — proof of concept with fictional data. Nothing here is connected to club systems; payments and email are mocked.</div>
+<div class="demo">DEMO — public club content and real league/member scale, with fictional people. Nothing here is connected to club systems; payments and email are mocked.</div>
 <div class="topstrip"><div class="in"><span>99 Seagram Drive, Waterloo, Ontario N2L 3B6</span><span>Office Mon–Fri 9:00 AM – 4:00 PM · (519) 742-4281</span></div></div>
 <header class="site"><div class="in">
 <div class="logo" onclick="go('home')"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#14507d"/><circle cx="50" cy="50" r="36" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#c0272d"/><circle cx="50" cy="50" r="14" fill="#fff"/><circle cx="50" cy="50" r="6" fill="#f2b705"/></svg>
@@ -77,10 +77,10 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
 <div class="userbar"><div class="in" id="userbar"></div></div>
 <main class="wrap" id="app"></main>
 <footer class="site"><div class="in">
-<div><h4>KW Granite Club</h4>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6<br>(519) 742-4281<br>info@kwgranite.com (demo)</div>
-<div><h4>Curling</h4><a href="#" onclick="go('leagues');return false">Leagues</a><br><a href="#" onclick="go('calendar');return false">Ice Calendar</a><br><a href="#" onclick="go('events');return false">Bonspiels &amp; Events</a><br><a href="#" onclick="go('join');return false">Become a Member</a></div>
-<div><h4>Our Club</h4><a href="#" onclick="go('about');return false">About &amp; History</a><br><a href="#" onclick="go('rentals');return false">Facility Rentals</a><br><a href="#" onclick="go('proshop');return false">Pro Shop</a><br><a href="#" onclick="go('contact');return false">Contact</a></div>
-<div><h4>Demo system</h4>CCM replacement proof of concept.<br>Fictional data only.<br><a href="#" onclick="resetDemo();return false">Reset demo data</a></div>
+<div><h4>KW Granite Club</h4>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6<br>(519) 742-4281<br>info@kwgranite.com</div>
+<div><h4>Curling</h4><a href="#" onclick="go('join');return false">Become a Member</a><br><a href="#" onclick="go('rates');return false">Rates 2026-2027</a><br><a href="#" onclick="go('leagues');return false">Leagues</a><br><a href="#" onclick="go('learn');return false">Learn to Curl</a><br><a href="#" onclick="go('calendar');return false">Club Calendar</a></div>
+<div><h4>Our Club</h4><a href="#" onclick="go('about');return false">About Our Club</a><br><a href="#" onclick="go('anniversary');return false">100th Anniversary</a><br><a href="#" onclick="go('rentals');return false">Facility Rentals</a><br><a href="#" onclick="go('proshop');return false">Pro Shop</a><br><a href="#" onclick="go('contact');return false">Contact</a><br><a href="#" onclick="go('privacy');return false">Privacy Policy</a> · <a href="#" onclick="go('refund');return false">Refund Policy</a></div>
+<div><h4>Demo system</h4>CCM replacement proof of concept.<br>Real public content &amp; scale; fictional people.<br><a href="#" onclick="resetDemo();return false">Reset demo data</a></div>
 </div></footer>
 <div id="modal"></div><div id="toast"></div>
 <script>
@@ -92,47 +92,106 @@ const ICE_RES=RES.slice(0,6);
 const isIceRes=r=>ICE_RES.includes(r);
 const LEAGUE_BLOCKS=[{day:1,start:19,end:21,label:"Monday Night Open"},{day:2,start:9,end:11,label:"Tuesday Morning Men"},{day:3,start:19,end:23,label:"Wednesday Night Men"},{day:4,start:19,end:21,label:"Thursday Night Women"},{day:6,start:12,end:17,label:"Saturday Nouveau / Out On The Ice"},{day:0,start:12,end:14,label:"Sunday Little Rocks"}];
 function seed(){
- const first=["Alex","Blair","Casey","Devon","Emerson","Finley","Gray","Harper","Indigo","Jordan","Kai","Logan","Marley","Noor","Oakley","Parker","Quinn","Reese","Skyler","Taylor","Uma","Vale","Wren","Yael"];
- const members=first.map((f,i)=>({id:"m"+(i+1),name:f+" Demo"+(i+1),email:f.toLowerCase()+".demo"+(i+1)+"@example.invalid",phone:"519-555-01"+String(10+i),type:i%7==6?"Social":(i%9==8?"Junior":"Adult Full"),season:"2026-27",balance:[0,0,0,42.5,0,118,0,0,15.69,0,0,260,0,0,0,73.25,0,0,0,0,31,0,0,0][i],role:i==0?"Admin":i==1?"GM":i==2?"Convenor":"Member",emergency:"Demo Contact 519-555-0199",joined:"2026-09-0"+((i%9)+1)}));
- const leagues=[
-  {id:"l1",name:"Monday Night Open",day:"Monday",time:"7:00–9:00 PM",sheets:"A–F",convenor:"Casey Demo3",fee:180,cap:48,desc:"Open league, all experience levels. Six divisions, promotion/relegation each round."},
-  {id:"l2",name:"Wednesday Night Men",day:"Wednesday",time:"7:00 & 9:00 PM",sheets:"A–F",convenor:"Casey Demo3",fee:195,cap:96,desc:"Men's club championship league, two draws."},
-  {id:"l3",name:"Thursday Night Women",day:"Thursday",time:"7:00–9:00 PM",sheets:"A–F",convenor:"Harper Demo8",fee:180,cap:72,desc:"Women's league, friendly and competitive divisions."},
-  {id:"l4",name:"Saturday Nouveau",day:"Saturday",time:"12:30–2:30 PM",sheets:"A–F",convenor:"Jordan Demo10",fee:225,cap:72,desc:"For curlers in their first four years, with ambassadors on the ice."},
-  {id:"l5",name:"Tuesday Morning Men",day:"Tuesday",time:"9:15–11:15 AM",sheets:"A–F",convenor:"Gray Demo7",fee:150,cap:72,desc:"Daytime men's league, coffee after."},
-  {id:"l6",name:"Learn to Curl",day:"Saturday",time:"10:30 AM–12:30 PM",sheets:"A–C",convenor:"Kai Demo11",fee:225,cap:42,desc:"Six-week introduction with certified instructors. Waitlist open."}];
- const teams=[];let tid=1;
- leagues.slice(0,3).forEach((l,li)=>{for(let t=0;t<6;t++){const base=(li*6+t)%24;teams.push({id:"t"+(tid++),league:l.id,name:"Team "+first[base],division:t<3?"A":"B",roster:[0,1,2,3].map(k=>({member:"m"+(((base+k)%24)+1),pos:["Skip","Third","Second","Lead"][k]}))});}});
+ // Real scale (CCM aggregate counts, Dec 30 2026), fictional people.
+ const first=["Alex","Blair","Casey","Devon","Emerson","Finley","Gray","Harper","Indigo","Jordan","Kai","Logan","Marley","Noor","Oakley","Parker","Quinn","Reese","Skyler","Taylor","Uma","Vale","Wren","Yael","Avery","Brooke","Cameron","Dakota","Ellis","Frankie","Greer","Hayden","Ivy","Jules","Kendall","Lane","Micah","Nico","Owen","Peyton","Rowan","Sasha","Tatum","Vivian","Winter","Xander","Yara","Zephyr"];
+ const typeCounts=[["Adult-Full",189],["Adult-Limited",187],["Daytime-Full",60],["Daytime-Limited",8],["Saturday-Limited",32],["Student",13],["Youth-Full",14],["Youth-Limited",31],["Little Rock",29],["Social",2],["CurlON",1]];
+ const fees={"Adult-Full":795,"Adult-Limited":555,"Daytime-Full":555,"Daytime-Limited":430,"Saturday-Limited":430,"Student":365,"Youth-Full":365,"Youth-Limited":225,"Little Rock":135,"Social":130,"CurlON":0};
+ const members=[];let mn=0;
+ typeCounts.forEach(([type,count])=>{for(let i=0;i<count;i++){mn++;const f=first[(mn-1)%first.length];
+  members.push({id:"m"+mn,name:f+" Demo"+mn,email:f.toLowerCase()+".demo"+mn+"@example.invalid",phone:"519-555-"+String(1000+mn),type,season:"2026-27",balance:0,role:"Member",emergency:"Demo Contact 519-555-0199",joined:"2026-09-"+String((mn%28)+1).padStart(2,"0")});}});
+ members[0].role="Admin";members[1].role="GM";members[2].role="Convenor"; // Alex Demo1, Blair Demo2, Casey Demo3
+ const owingIdx=[[3,42.50],[5,118],[8,15.69],[11,260],[15,73.25],[20,31],[120,64],[240,92.40],[360,48]];
+ const charges=owingIdx.map(([i,amt],k)=>{members[i].balance=amt;return{id:"c"+(k+1),member:members[i].id,date:"2026-12-"+String(2+k*2).padStart(2,"0"),desc:k%3?"Bar — league night":"House account — event",amount:amt}});
+ // 18 published leagues: real names/days/times, real team & rostered counts, fictional rosters.
+ const L=(id,name,day,time,teams,rostered,divs,prize,pool,desc)=>({id,name,day,time,teams,rostered,divs,fee:prize,pool,desc,sheets:"A–F"});
+ const leagueSpecs=[
+  L("l1","Monday Afternoon Women","Monday","1:00 PM",10,45,3,10,"day","Social women's league, 3+ events Oct–Apr. Rated positions, balanced assigned teams, new teams each event."),
+  L("l2","Monday Night Open","Monday","5:00, 7:00 & 9:00 PM",42,173,6,10,"adult","Open: any combination of four members. Six divisions, four 5-night rounds plus playoffs, reseeded each round."),
+  L("l3","Tuesday Morning Men","Tuesday","8:30 & 10:45 AM",14,56,2,10,"day","Daytime men's league, two draws. Teams picked randomly before each round to mix members. Capacity 56 curlers."),
+  L("l4","Tuesday Afternoon Women","Tuesday","1:00 PM",8,33,2,10,"day","Social women's league. Players rated, balanced teams assigned each event; new players start as lead."),
+  L("l5","Tuesday Social","Tuesday","5:00 PM",13,52,1,20,"adult","13 teams, one bye per week. Two rounds plus 4 playoff weeks and a banquet. A friendly 'farm team' for club leagues."),
+  L("l6","Tuesday Night Mixed","Tuesday","6:45 & 9:00 PM",28,120,4,10,"adult","Mixed league: two or more gender identities per team, Skip/Vice and Lead/Second of different genders."),
+  L("l7","Wednesday Afternoon Open","Wednesday","1:00–3:00 PM",0,0,1,10,"day","Fun jitney league. Email the convenor each Monday if playing Wednesday; teams created randomly weekly."),
+  L("l8","Wednesday Night Men","Wednesday","5:00, 7:00 & 9:00 PM",34,141,6,10,"adult","Men's club championship league across divisions A–F, three draws."),
+  L("l9","Thursday Morning Women","Thursday","9:30 AM",6,25,2,10,"day","Social women's league, 3+ events Oct–Apr. Rated positions, balanced assigned teams."),
+  L("l10","Thursday Afternoon Men","Thursday","1:00 PM",14,58,2,10,"day","Daytime men's league, two draws. Max 8 ends; teams mixed each round."),
+  L("l11","Thursday Night Women","Thursday","5:00 & 7:00 PM",22,100,2,10,"adult","22 teams, 26 weeks, two divisions of 11. Reseeded after each round; 4 playoff weeks."),
+  L("l12","Thursday Night Men","Thursday","7:00 PM",13,53,2,10,"adult","Men's evening league."),
+  L("l13","Friday Morning Open","Friday","9:00 & 11:15 AM",18,72,2,10,"day","Open to any gender combination in mixed teams. Three rounds of about eight games."),
+  L("l14","Friday Night Mixed","Friday","7:00 & 9:00 PM",22,90,2,10,"adult","Mixed league, seeded divisions, round-robin rounds, re-sorted each round."),
+  L("l15","Saturday Nouveau","Saturday","12:30–2:30 PM",10,41,1,10,"sat","For curlers with five years' experience or less. Fun, learn with keen new curlers, just a tiny bit competitive. 20 weeks."),
+  L("l16","Saturday Out On The Ice","Saturday","Afternoon jitney",8,0,1,0,"adult","Kitchener-Waterloo's first queer curling league, founded September 2024. Social, all skill levels, jitney format — teams made weekly."),
+  L("l17","Sunday Junior","Sunday","10:00 AM–12:00 PM",11,45,1,30,"youth","Bantam/Junior program for ages 12–20. Social, all skill levels."),
+  L("l18","Sunday Little Rocks","Sunday","12:30–2:00 PM",8,29,1,30,"rock","Little Rocks program for ages 6–11.")];
+ const pools={adult:members.filter(m=>["Adult-Full","Adult-Limited","Student"].includes(m.type)),
+  day:members.filter(m=>["Daytime-Full","Daytime-Limited","Adult-Full","Adult-Limited"].includes(m.type)),
+  sat:members.filter(m=>["Saturday-Limited","Adult-Limited","Adult-Full"].includes(m.type)),
+  youth:members.filter(m=>["Youth-Full","Youth-Limited"].includes(m.type)),
+  rock:members.filter(m=>m.type==="Little Rock")};
+ const shuffle=(arr,seedN)=>{const a=[...arr];let x=seedN*2654435761%4294967296;const rnd=()=>{x=(x*1664525+1013904223)%4294967296;return x/4294967296};
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const leagues=[],teams=[];let tid=1;
+ leagueSpecs.forEach((sp,li)=>{
+  const convenor=(sp.id==="l2"||sp.id==="l8")?members[2]:members[(100+li*23)%members.length];
+  if(convenor.role==="Member")convenor.role="Convenor";
+  leagues.push({id:sp.id,name:sp.name,day:sp.day,time:sp.time,sheets:sp.sheets,convenor:convenor.name,fee:sp.fee,cap:sp.rostered,desc:sp.desc,teamCount:sp.teams,rostered:sp.rostered});
+  if(!sp.teams)return;
+  const picked=shuffle(pools[sp.pool],li+7).slice(0,sp.rostered);
+  let idx=0;const extra=sp.rostered-sp.teams*4;
+  for(let t=0;t<sp.teams;t++){const size=sp.rostered===0?0:4+(t<extra?1:0);
+   const roster=picked.slice(idx,idx+size).map((m,k)=>({member:m.id,pos:["Skip","Third","Second","Lead","Alternate"][k]||"Alternate"}));idx+=size;
+   const skipName=roster.length?members.find(m=>m.id===roster[0].member).name.split(" ")[0]:"Demo";
+   teams.push({id:"t"+(tid++),league:sp.id,name:"Team "+skipName+" "+(t+1),division:"ABCDEF"[t%sp.divs],roster});}
+ });
+ // Games: one round of pairings per league, some played.
  const games=[];let gid=1;const d0=new Date();d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
  const iso=d=>d.toISOString().slice(0,10);
- leagues.slice(0,3).forEach((l,li)=>{const lt=teams.filter(t=>t.league===l.id);for(let w=0;w<4;w++){const d=new Date(d0);d.setDate(d.getDate()+[0,2,3][li]+w*7);for(let g=0;g<3;g++){games.push({id:"g"+(gid++),league:l.id,date:iso(d),time:"7:00 PM",sheet:"Sheet "+"ABCDEF"[g],home:lt[g].id,away:lt[5-g].id,homeScore:w<2?3+g*2:null,awayScore:w<2?6-g:null,round:1});}}});
+ const dayOffset={Monday:0,Tuesday:1,Wednesday:2,Thursday:3,Friday:4,Saturday:5,Sunday:6};
+ leagues.forEach((l,li)=>{const lt=teams.filter(t=>t.league===l.id&&t.roster.length);
+  for(let w=-1;w<2;w++)for(let g=0;g+1<lt.length;g+=2){const d=new Date(d0);d.setDate(d.getDate()+dayOffset[l.day]+w*7);
+   const played=w<0;games.push({id:"g"+(gid++),league:l.id,date:iso(d),time:l.time.split(",")[0].replace(" &",""),sheet:"Sheet "+"ABCDEF"[(g/2)%6],home:lt[g].id,away:lt[g+1].id,homeScore:played?3+((gid*7)%6):null,awayScore:played?2+((gid*5)%6):null,round:w+2});}});
  const bookings=[];let bid=1;
  const addBk=(off,start,end,res,title,type)=>{const d=new Date(d0);d.setDate(d.getDate()+off);bookings.push({id:"b"+(bid++),date:iso(d),start,end,res,title,type,by:"GM Demo"});};
- addBk(0,19,21,"Sheet A","Monday Night Open","league");addBk(0,19,21,"Sheet B","Monday Night Open","league");addBk(0,17,19,"Sheet C","Practice — Team Alex","practice");
- addBk(1,9,11,"Sheet A","Tuesday Morning Men","league");addBk(1,13,15,"Meeting Room","Board committee (demo)","room");
- addBk(2,19,21,"Sheet A","Wednesday Night Men","league");addBk(2,19,21,"Sheet B","Wednesday Night Men","league");addBk(2,21,23,"Sheet A","Wednesday Night Men late draw","league");
- addBk(3,7,9,"Sheet A","Ice maintenance","maint");addBk(3,7,9,"Sheet B","Ice maintenance","maint");addBk(3,19,21,"Sheet C","Thursday Night Women","league");
- addBk(5,12,14,"Sheet A","Saturday Nouveau","league");addBk(5,15,17,"Sheet A","Out On The Ice","league");addBk(5,18,22,"Banquet Hall","Demo rental — birthday","rental");addBk(5,17,23,"Bar","Demo bar booking — rental","rental");
- addBk(6,12,14,"Sheet A","Little Rocks","league");addBk(6,15,17,"Sheet D","City Hall League (demo)","league");
+ addBk(0,17,23,"Sheet A","Monday Night Open","league");addBk(0,17,23,"Sheet B","Monday Night Open","league");addBk(0,13,15,"Sheet C","Monday Afternoon Women","league");
+ addBk(1,8.5,12.5,"Sheet A","Tuesday Morning Men","league");addBk(1,13,15,"Meeting Room","Board committee (demo)","room");addBk(1,17,19,"Sheet D","Tuesday Social","league");
+ addBk(2,17,23,"Sheet A","Wednesday Night Men","league");addBk(2,17,23,"Sheet B","Wednesday Night Men","league");addBk(2,13,15,"Sheet C","Wednesday Afternoon Open","league");
+ addBk(3,7,9,"Sheet A","Ice maintenance","maint");addBk(3,7,9,"Sheet B","Ice maintenance","maint");addBk(3,17,21,"Sheet C","Thursday Night Women","league");
+ addBk(4,19,23,"Sheet A","Friday Night Mixed","league");addBk(4,16.75,18.75,"Sheet D","Friday Night Social (rental)","rental");
+ addBk(5,9,12,"Sheet A","Learn to Curl","league");addBk(5,12.5,14.5,"Sheet A","Saturday Nouveau","league");addBk(5,15,17,"Sheet A","Out On The Ice","league");
+ addBk(5,18,22,"Banquet Hall","Demo rental — birthday","rental");addBk(5,17,23,"Bar","Demo bar booking — rental","rental");
+ addBk(6,12.5,14,"Sheet A","Sunday Little Rocks","league");addBk(6,15.5,17.5,"Sheet D","City Hall League (rental)","rental");addBk(6,18,20,"Sheet B","UW Curling League (rental)","rental");
+ const ALL6=["Sheet A","Sheet B","Sheet C","Sheet D","Sheet E","Sheet F"];
  const events=[
-  {id:"e1",name:"Winterlude Bonspiel (Demo)",date:"2027-01-16",dates:["2027-01-16","2027-01-17"],price:60,cap:32,desc:"Two-day open bonspiel, lunch included both days.",coupon:"EARLY10",discount:10,sheets:["Sheet A","Sheet B","Sheet C","Sheet D"],start:9,end:16},
-  {id:"e2",name:"Family & Friends Jitney (Demo)",date:"2027-02-14",price:25,cap:48,desc:"Bring a friend, two short games, chili after.",coupon:"",discount:0,sheets:["Sheet A","Sheet B","Sheet C","Sheet D","Sheet E","Sheet F"],start:13,end:16},
-  {id:"e3",name:"100th Anniversary Dinner (Demo)",date:"2027-01-30",price:75,cap:10,desc:"Century celebration dinner and dance.",coupon:"MEMBER",discount:15,noIce:true,sheets:[],start:null,end:null}];
- events.forEach(e=>{(e.dates||[e.date]).forEach(d=>e.sheets.forEach(sh=>bookings.push({id:"bk-"+e.id+"-"+d+"-"+sh.slice(-1),date:d,start:e.start,end:e.end,res:sh,title:e.name,type:"event",eventId:e.id,by:"GM Demo"})))});
- const registrants=[{id:"r1",event:"e1",name:"Alex Demo1",email:"alex.demo1@example.invalid",qty:4,amount:240,status:"Paid"},{id:"r2",event:"e3",name:"Blair Demo2",email:"blair.demo2@example.invalid",qty:2,amount:150,status:"Paid"},{id:"r3",event:"e3",name:"Casey Demo3",email:"casey.demo3@example.invalid",qty:8,amount:600,status:"Paid"}];
- const charges=[{id:"c1",member:"m4",date:"2026-12-20",desc:"Bar — league night",amount:42.50},{id:"c2",member:"m6",date:"2026-12-18",desc:"Bar — bonspiel tab",amount:118},{id:"c3",member:"m9",date:"2026-12-02",desc:"Bar charge",amount:15.69},{id:"c4",member:"m12",date:"2026-11-28",desc:"House account — event",amount:260},{id:"c5",member:"m16",date:"2026-12-21",desc:"Bar — league night",amount:73.25},{id:"c6",member:"m21",date:"2026-12-22",desc:"Pro shop (demo)",amount:31}];
- return {season:"2026-27",userId:"m1",role:"Admin",loggedIn:false,members,leagues,teams,games,bookings,events,registrants,charges,
-  registrations:members.slice(0,14).map((m,i)=>({id:"reg"+(i+1),member:m.id,type:m.type,leagues:[leagues[i%5].id],amount:993.10,tax:114.10,status:"Paid",date:"2026-09-15",conf:"KWG-2026-"+(1000+i)})),
-  spares:[{member:"m5",league:"l1",pos:"Any"},{member:"m9",league:"l2",pos:"Lead/Second"},{member:"m14",league:"l3",pos:"Third"},{member:"m18",league:"l1",pos:"Skip"}],
-  freeAgents:[{member:"m20",league:"l1",note:"Two years experience, prefer early draw"},{member:"m23",league:"l4",note:"Learn to Curl grad"}],
-  volunteers:[{member:"m7",role:"Timer — OUA (demo)"},{member:"m11",role:"Learn to Curl instructor"},{member:"m15",role:"Bonspiel kitchen"}],
-  waitlist:[{id:"w1",name:"Waitlist Demo A",email:"wait.a@example.invalid",forWhat:"Learn to Curl",date:"2026-12-10"},{id:"w2",name:"Waitlist Demo B",email:"wait.b@example.invalid",forWhat:"Learn to Curl",date:"2026-12-12"}],
-  emails:[{id:"em1",list:"Current Members",subject:"Ice schedule — holiday hours (demo)",sent:"2026-12-20",recipients:24,opens:17}],
+  {id:"e1",name:"100th Anniversary Bonspiel — Rocks of Ages Retro Rotospiel",date:"2027-01-30",dates:["2027-01-30"],price:45,cap:96,desc:"$180/team incl. HST. Round-robin rotospiel: six opponents in two-end mini games on all six sheets, lunch, prizes, retro costumes, trivia and scavenger hunt. Early draw 9 AM, late draw 10:30 AM. Minimum two Granite Club members per team.",coupon:"",discount:0,sheets:ALL6,start:9,end:17},
+  {id:"e2",name:"100th Anniversary Lunch",date:"2027-01-30",dates:["2027-01-30"],price:20,cap:40,desc:"Pre-order lunch 11 AM–2 PM: pork sausage on a bun with sauerkraut, or tofu schnitzel (vegan/GF without bun), vegetable platter and cupcakes. On-ice ceremony 12:15–1:00 PM.",coupon:"",discount:0,noIce:true,sheets:[],start:null,end:null},
+  {id:"e3",name:"100th Anniversary Dinner Dance — Rockin' the 100th",date:"2027-01-30",dates:["2027-01-30"],price:65,cap:120,desc:"$65/person incl. HST. Dinner by Little Mushroom, music and dancing, photo booth, prizes. Doors 6:30 PM, dinner 7:00 PM. Retro or contemporary dress.",coupon:"",discount:0,noIce:true,sheets:[],start:null,end:null},
+  {id:"e4",name:"Founders Bonspiel 2027",date:"2027-02-24",dates:["2027-02-24"],price:70,cap:96,desc:"$280/team incl. HST. Open recreational spiel for daytime curlers, 6-end games, two draws (9:00/12:30 and 10:45/2:30), lunch and snacks, cash prizes for top 3 in each draw.",coupon:"",discount:0,sheets:ALL6,start:8.5,end:16.5},
+  {id:"e5",name:"Waterloo Crokispiel 2027",date:"2027-03-06",dates:["2027-03-06"],price:25,cap:32,desc:"$50/team incl. tax. An evening of doubles curling and crokinole: 2 six-end doubles games and 7 crokinole games, pizza dinner included. 16 team maximum.",coupon:"",discount:0,sheets:ALL6,start:17,end:23}];
+ events.forEach(e=>{e.dates.forEach(d=>e.sheets.forEach(sh=>bookings.push({id:"bk-"+e.id+"-"+d+"-"+sh.slice(-1),date:d,start:e.start,end:e.end,res:sh,title:e.name,type:"event",eventId:e.id,by:"GM Demo"})))});
+ const regCounts={e1:68,e2:5,e3:19,e4:72,e5:2};const registrants=[];let rid=1;
+ events.forEach((e,ei)=>{const picked=shuffle(pools.adult,ei+31).slice(0,regCounts[e.id]);
+  picked.forEach(m=>registrants.push({id:"r"+(rid++),event:e.id,name:m.name,email:m.email,qty:1,amount:e.price,status:"Paid"}));});
+ // Registrations: 581 paid rows (566 members + 15 additional league entries)
+ const memberLeagues={};teams.forEach(t=>t.roster.forEach(r=>{(memberLeagues[r.member]=memberLeagues[r.member]||[]).push(t.league)}));
+ const registrations=members.map((m,i)=>{const lgs=[...new Set(memberLeagues[m.id]||[])];
+  const prize=lgs.reduce((a,id)=>a+(leagues.find(l=>l.id===id)||{fee:0}).fee,0);
+  const sub=(fees[m.type]||0)+75+prize;const tax=+((sub-prize)*0.13).toFixed(2);
+  return{id:"reg"+(i+1),member:m.id,type:m.type,leagues:lgs,amount:+(sub+tax).toFixed(2),tax,status:"Paid",date:"2026-09-"+String((i%28)+1).padStart(2,"0"),conf:"KWG-2026-"+(1000+i)};});
+ for(let i=0;i<15;i++){const m=members[i*11];registrations.push({id:"reg"+(567+i),member:m.id,type:m.type,leagues:["l5"],amount:11.30,tax:1.30,status:"Paid",date:"2026-10-0"+((i%9)+1),conf:"KWG-2026-"+(2000+i)});}
+ const spares=[];const spareCounts={l2:23,l1:7,l4:6};
+ leagues.forEach((l,li)=>{const n=spareCounts[l.id]||(l.teamCount?8:0);
+  shuffle(pools.adult,li+53).slice(0,n).forEach(m=>spares.push({member:m.id,league:l.id,pos:"Any"}));});
+ return {season:"2026-27",userId:"m1",role:"Admin",loggedIn:false,members,leagues,teams,games,bookings,events,registrants,charges,registrations,spares,
+  freeAgents:shuffle(pools.adult,97).slice(0,12).map((m,i)=>({member:m.id,league:leagues[i%leagues.length].id,note:["Two years experience, prefer early draw","Learn to Curl grad","Can play any position","Weeknights only"][i%4]})),
+  volunteers:["Bonspiel kitchen","Learn to Curl instructor","Timer","Ice crew helper","Newsletter","Sponsorship","Youth program helper","Bar volunteer","Pro shop helper","100th Anniversary committee","League convenor support"].map((role,i)=>({member:members[50+i*17].id,role})),
+  waitlist:shuffle(pools.adult,61).slice(0,6).map((m,i)=>({id:"w"+(i+1),name:m.name,email:m.email,forWhat:"Learn to Curl",date:"2026-12-"+String(10+i).padStart(2,"0")})),
+  emails:[{id:"em1",list:"Current Members",subject:"Holiday hours and the 100th Anniversary (demo)",sent:"2026-12-20",recipients:566,opens:341}],
   templates:[{name:"Registration confirmation",body:"Thanks for registering for {season}. Confirmation {conf}."},{name:"Booking confirmation",body:"Your booking {title} on {date} is confirmed."},{name:"Payment receipt",body:"Receipt for {amount}. Thank you."}],
-  fees:{"Adult Full":879,"Social":320,"Junior":210,"Learn to Curl":225},
-  audit:[{when:"2026-12-30 09:00",who:"System",what:"Demo data seeded"}]};
+  fees,
+  audit:[{when:"2026-12-30 09:00",who:"System",what:"Demo seeded: real public content and league/member scale, fictional people"}]};
+
 }
-const store={mem:null,get(){try{return localStorage.getItem("kwg-poc-v2")}catch(e){return this.mem}},set(v){this.mem=v;try{localStorage.setItem("kwg-poc-v2",v)}catch(e){/* sandboxed preview: keep state in memory */}}};
+const store={mem:null,get(){try{return localStorage.getItem("kwg-poc-v3")}catch(e){return this.mem}},set(v){this.mem=v;try{localStorage.setItem("kwg-poc-v3",v)}catch(e){/* sandboxed preview: keep state in memory */}}};
 let S;try{S=JSON.parse(store.get())||seed()}catch(e){S=seed()}
 if(!S||!Array.isArray(S.members)||!S.members.length)S=seed();
 let view="home",params={},calWeek=0,calMode="week",leagueTab="standings";
@@ -212,7 +271,7 @@ function iceSVG(){return `<svg width="320" height="300" viewBox="0 0 320 300" ro
 <g><ellipse cx="118" cy="185" rx="17" ry="13" fill="#9aa7b1"/><rect x="109" y="167" width="18" height="8" rx="4" fill="#f2b705"/></g>
 </svg>`}
 function navHTML(){
- const items=[["home","Home"],["leagues","Curling"],["events","Club Events"],["rentals","Facility Rentals"],["about","Our Club"],["proshop","Pro Shop"]];
+ const items=[["home","Home"],["curling","Curling"],["events","Club Events"],["rentals","Facility Rentals"],["about","Our Club"],["proshop","Pro Shop"]];
  let h=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("");
  if(S.loggedIn)h+=`<button class="${view==='dashboard'?'active':''}" onclick="go('dashboard')">My Club</button>`;
  else h+=`<button onclick="loginBox()">Member Login</button><button class="cta" onclick="go('join')">Become a Member</button>`;
@@ -238,7 +297,7 @@ function globalSearch(q){
 }
 function setRole(r){S.role=r;audit("Switched role view to "+r);save();render();toast("Viewing as "+r)}
 function loginBox(){modal(`<h3>Member Login (demo)</h3><p class="muted">Pick a demo member. No password in the PoC.</p>
-<label>Member</label><select id="loginUser">${S.members.map(m=>`<option value="${m.id}">${esc(m.name)} — ${esc(m.role)}</option>`).join("")}</select>
+<label>Member</label><select id="loginUser">${S.members.slice(0,24).map(m=>`<option value="${m.id}">${esc(m.name)} — ${esc(m.role)}</option>`).join("")}</select>
 <div class="row" style="margin-top:16px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="doLogin()">Log in</button></div>`)}
 function doLogin(){const id=($("#loginUser")||{}).value;const m=S.members.find(x=>x.id===id)||S.members[0];S.userId=m.id;S.role=m.role||"Member";S.loggedIn=true;closeModal();go("dashboard");audit("Logged in");save();toast("Welcome, "+m.name)}
 function logout(){audit("Logged out");S.loggedIn=false;save();go("home")}
@@ -251,59 +310,277 @@ function memberMenu(){
  if(can.admin())items.push(["admin","Admin"],["audit","Audit Log"]);
  return `<div class="tabs">${items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`;
 }
+const SPONSORS=["Reids Chocolates","Doug Coulter Team","Cowan Insurance Group","Carlsberg","Goldline Curling","JDI Cleaning Services","Briarfield Gardens – Retirement Living"];
+function sectionMenu(section){
+ const menus={curling:[["join","Become a Member"],["rates","Rates 2026-2027"],["leagues","Leagues"],["regpolicy","Registration Policy"],["rentalleagues","Rental Leagues"],["learn","Learn to Curl"],["curling101","Curling 101"],["tips","Tips for Speed of Play"],["stick","Using a Delivery Stick"]],
+ events:[["calendar","Club Calendar"],["events","Bonspiel & Event Registration"],["yoga","Yoga"]],
+ rentals:[["rentals","Ice Rentals"],["banquets","Banquets – Parties"],["meetingrooms","Meeting Rooms"]],
+ club:[["about","About Our Club"],["anniversary","100th Anniversary"],["board","Board of Directors"],["conduct","Code of Conduct"],["newsletters","Newsletters"],["sponsorship","Sponsorship"],["sponsors","Our Sponsors"],["links","Links"]]};
+ return `<div class="tabs">${(menus[section]||[]).map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`;
+}
+function sidebarCards(){return `<div class="grid">
+ <div class="card"><h3>Location</h3><p>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6</p><p class="small"><a href="https://maps.google.com/?q=99+Seagram+Drive+Waterloo+ON" target="_blank" rel="noopener">Map</a></p></div>
+ <div class="card"><h3>Club Hours</h3><p><strong>Holiday Hours</strong><br>Dec 24 closes 12:00 PM<br>Closed Dec 25 – Jan 1, 2027 inclusive<br>Regular programs return Jan 2, 2027</p>
+ <p><strong>Office Hours</strong><br>Monday–Friday 9:00 AM – 4:00 PM<br>Saturday &amp; Sunday by appointment</p>
+ <p class="muted small">Club hours based on curling schedules. For appointments call 519-742-4281.</p></div>
+ <div class="card"><h3>Contact Info</h3><p>Phone (519) 742-4281<br>General inquiries: info@kwgranite.com<br>General Manager: John Thomas, gm@kwgranite.com<br>Pro shop: proshop@kwgranite.com</p>
+ <p class="small">Follow us: <a href="https://www.facebook.com/KWGranite" target="_blank" rel="noopener">facebook.com/KWGranite</a></p></div></div>
+ <div class="card"><h3>Our Sponsors</h3><p>${SPONSORS.map(x=>`<span class="pill" style="margin:2px">${esc(x)}</span>`).join("")}</p></div>`}
 function vHome(){
- const up=[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).slice(0,3).map(e=>`<div class="card"><span class="pill">${eventDateLabel(e)}</span><h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> · ${seatsLeft(e)} spots left</p><button class="btn small" onclick="go('events')">Register</button></div>`).join("");
- return `<section class="hero"><div class="txt"><span class="pill warn">100th Anniversary Season · 2026–27</span>
- <h1>A century of curling in Waterloo.</h1><p>Six sheets, leagues for every age and ability, Learn to Curl, bonspiels, and a lounge that feels like home — in Waterloo Park since 2003, curling since 1927.</p>
- <div class="row"><button class="btn red narrow" onclick="go('join')">Become a Member</button><button class="btn sec narrow" onclick="go('leagues')">Explore Leagues</button><button class="btn sec narrow" onclick="go('calendar')">Ice Calendar</button></div></div>
+ const up=[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).slice(0,3).map(e=>`<div class="card"><span class="pill">${eventDateLabel(e)}</span><h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> per person · ${seatsLeft(e)} spots left</p><button class="btn small" onclick="go('events')">Register</button></div>`).join("");
+ return `<section class="hero"><div class="txt"><span class="pill warn">100th Anniversary · January 30, 2027</span>
+ <h1>A century of curling, friendship and community.</h1><p>It's time to celebrate 100 years of the KW Granite Club! Members, past members, and anyone with a connection to the club are welcome on <strong>January 30, 2027</strong> — the Rocks of Ages Retro Bonspiel, pork sausage lunch, and Rockin' the 100th Dinner &amp; Dance.</p>
+ <div class="row"><button class="btn red narrow" onclick="go('anniversary')">100th Anniversary Details</button><button class="btn sec narrow" onclick="go('events')">Register for Events</button><button class="btn sec narrow" onclick="go('join')">Become a Member</button></div></div>
  <div class="art">${iceSVG()}</div></section>
  <div class="kpi">
  <div class="card"><div class="stat">6</div><div class="muted">Sheets of ice</div></div>
- <div class="card"><div class="stat">${S.leagues.length}</div><div class="muted">Demo leagues shown</div></div>
- <div class="card"><div class="stat">1927</div><div class="muted">Established</div></div>
- <div class="card"><div class="stat">99</div><div class="muted">Seagram Drive, Waterloo</div></div></div>
+ <div class="card"><div class="stat">${S.leagues.length}</div><div class="muted">House leagues</div></div>
+ <div class="card"><div class="stat">${S.members.length}</div><div class="muted">Members (demo scale)</div></div>
+ <div class="card"><div class="stat">1927</div><div class="muted">Established</div></div></div>
+ <h3 class="sec">Club news</h3><div class="grid">
+ <div class="card"><h3>December Newsletter</h3><p class="muted">The December issue is out, with back issues available. Send content or questions to the club with the subject line “Newsletter”.</p><button class="btn small sec" onclick="go('newsletters')">Newsletters</button></div>
+ <div class="card"><h3>Club swag online store</h3><p class="muted">More than 40 items available — create a login and order at will. Order and pay before December 1 and your order will be ready for Christmas.</p><p class="small"><a href="https://kwgranite.w2pshop.com" target="_blank" rel="noopener">kwgranite.w2pshop.com</a></p></div>
+ <div class="card"><h3>Holiday hours</h3><p class="muted">Dec 24 closes at 12:00 PM. Closed Dec 25 through Jan 1, 2027 inclusive. Regular programs return Jan 2, 2027.</p></div></div>
  <h3 class="sec">Upcoming events</h3><div class="grid">${up}</div>
  <div class="grid">
- <div class="card"><h3>New to curling?</h3><p class="muted">Learn to Curl runs six weeks with certified instructors. Equipment provided — just bring clean indoor shoes.</p><button class="btn small" onclick="go('league',{id:'l6'})">Learn to Curl</button></div>
- <div class="card"><h3>Rent the club</h3><p class="muted">Ice, banquet hall, meeting room and bar for corporate events, fundraisers and celebrations.</p><button class="btn small" onclick="go('rentals')">Facility Rentals</button></div>
- <div class="card"><h3>League schedules</h3><p class="muted">Schedules, teams and standings live in the member area. Log in to see your games.</p><button class="btn small" onclick="${S.loggedIn?"go('leagues')":"loginBox()"}">${S.loggedIn?"My Leagues":"Member Login"}</button></div>
- </div>
- <div class="card"><h3>Club hours</h3><p>Office: Monday–Friday, 9:00 AM – 4:00 PM · Saturday &amp; Sunday by appointment.<br>Club hours follow the curling schedule. For appointments call (519) 742-4281.</p></div>`;
+ <div class="card"><h3>New to curling?</h3><p class="muted">Learn to Curl: six Saturday-morning sessions with complete instruction, $225 + HST, slider included — credited toward league fees.</p><button class="btn small" onclick="go('learn')">Learn to Curl</button></div>
+ <div class="card"><h3>League schedules</h3><p class="muted">League schedules, teams and results can all be found in the members section once you log in.</p><button class="btn small" onclick="${S.loggedIn?"go('leagues')":"loginBox()"}">${S.loggedIn?"My Leagues":"Member Login"}</button></div>
+ <div class="card"><h3>Rent the club</h3><p class="muted">Ice at $110/sheet/hour, banquet hall for up to 120, meeting rooms and a licensed lounge.</p><button class="btn small" onclick="go('rentals')">Facility Rentals</button></div>
+ </div>${sidebarCards()}`;
 }
-function vAbout(){return `<h2 class="page">Our Club</h2><p class="muted">The Athletic Association of Kitchener and Waterloo, operating as the KW Granite Club.</p>
-<div class="card"><h3>History</h3><p>Formed in 1927 by amalgamation of the Kitchener and Waterloo curling clubs, the Granite Club has been part of Waterloo Region sport for a century. The club moved to its present home at 99 Seagram Drive in Waterloo Park in 2003 — six sheets, a lounge overlooking the ice, banquet and meeting space.</p>
-<p class="muted">(Demo text for the PoC — final copy to come from the club.)</p></div>
-<div class="grid"><div class="card"><h3>Board &amp; staff</h3><p class="muted">President, VP Admin, VP Curling, Secretary, Treasurer and directors at large; General Manager and ice team run day-to-day operations.</p></div>
-<div class="card"><h3>Policies</h3><p class="muted">By-laws, code of conduct, practice ice and registration policies — published here in the live system from the Policy Register.</p></div>
-<div class="card"><h3>Volunteers</h3><p class="muted">${S.volunteers.length} demo volunteers signed up this season.</p><button class="btn small" onclick="volunteerBox()">Volunteer</button></div></div>`}
+function vCurling(){return sectionMenu("curling")+`<h2 class="page">Curling</h2>
+<p class="muted">We offer leagues for all levels of experience and competitive interest. If you're not sure exactly what you want, contact the club by email or phone at 519-742-4281 — we'll be happy to tell you about each league and find the right one for your skill and competitive or social interest.</p>
+<div class="grid">
+<div class="card"><h3>Become a Member</h3><p class="muted">New members are confirmed to the league of their choice first-come, first-served from September 1, space permitting.</p><button class="btn small" onclick="go('join')">Membership</button></div>
+<div class="card"><h3>Rates 2026-2027</h3><p class="muted">Adult Full $795, Limited $555, Daytime from $430, Student/Youth $365, Little Rock $135, Social $130 (+ HST).</p><button class="btn small" onclick="go('rates')">Full rate table</button></div>
+<div class="card"><h3>Leagues</h3><p class="muted">${S.leagues.length} house leagues, ${S.teams.length} teams — daytime, evening, mixed, men's, women's, youth and new-curler leagues.</p><button class="btn small" onclick="go('leagues')">All leagues</button></div>
+<div class="card"><h3>Learn to Curl</h3><p class="muted">Six Saturday sessions, $225 + HST, complete instruction for new curlers.</p><button class="btn small" onclick="go('learn')">Program details</button></div></div>`}
+function vJoin(){return sectionMenu("curling")+`<h2 class="page">Become a Member</h2>
+<p>Thank you for your interest in becoming a member of the KW Granite Curling Club.</p>
+<div class="notice"><strong>New members will be confirmed to the league of their choice on a first-come first-served basis according to the date of registration, space permitting. These assignments will begin on September 1, 2026.</strong></div>
+<div class="grid"><div class="card"><h3>Returning members</h3><p class="muted">You already have an account! Please sign in and renew your membership. Use the Forgot My Password link to retrieve your username and/or password.</p>
+<button class="btn" onclick="${S.loggedIn?"go('register')":"loginBox()"}">${S.loggedIn?"Renew / Register":"Member Login"}</button></div>
+<div class="card"><h3>New members</h3><ol><li>Request an account. Group registration (team, spouses, family): each person entered individually, with a unique username and email per person — users cannot share an email address. Registering a child: use the child's name, gender and birthdate with a unique email; guardian contact info may be used for the rest.</li>
+<li>Click the verification link in the email we send.</li><li>Follow the emailed instructions to log in and complete league sign-up.</li></ol>
+<p class="muted">Gender and birthdate are required for all members (league/program eligibility). We look forward to having you join our club!</p>
+<button class="btn red" onclick="go('register')">Proceed With Membership Request</button></div></div>
+<p>See <a href="#" onclick="go('rates');return false">KW Granite Club Rates for 2026-2027</a> and our <a href="#" onclick="go('regpolicy');return false">Registration Policy</a>.</p>`}
+function vRates(){const rows=[["Adult","$795.00","$555.00"],["Adult Daytime","$555.00","$430.00"],["Saturday Daytime Limited","n/a","$430.00"],["Student","$365.00","n/a"],["Youth","$365.00","$225.00"],["Little Rock","$135.00","n/a"],["Saturday Learn to Curl","$225.00 per session","n/a"],["Social","$130.00","n/a"]];
+ return sectionMenu("curling")+`<h2 class="page">Rates 2026-2027</h2>
+ <div class="scroll"><table><tr><th>Adults</th><th>Full</th><th>Limited</th></tr>
+ ${rows.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table></div>
+ <div class="grid"><div class="card"><h3>Additional fees</h3><p>Capital Fee $75.00 per curler<br>Prize Fund $10.00 per league entered unless noted<br>Locker (optional) $40.00 full / $20.00 half (ladies only)</p>
+ <p><strong>13% HST charged on all fees except Prize Funds.</strong></p></div>
+ <div class="card"><h3>Sunday Junior Program</h3><p>Little Rock (6–11): $135.00 + $37.50 Capital Fee + HST<br>Youth Limited (12–20) Sunday Bantam / Junior: $225.00 + $37.50 Capital Fee + HST<br>Additional $30.00 Prize Fund for Sunday Little Rock and Junior programs.</p></div></div>
+ <div class="card"><h3>Category definitions</h3>
+ <p><strong>Adult Full:</strong> over 18, no limit to number of leagues, unlimited sparing.<br>
+ <strong>Adult Limited:</strong> curling once per week; sparing in other evening leagues permitted.<br>
+ <strong>Daytime:</strong> daytime curling only Monday–Friday; sparing in other daytime leagues, and about 5 times in evening leagues.<br>
+ <strong>Saturday Daytime Limited:</strong> curling only Saturday.<br>
+ <strong>Student:</strong> valid full-time student registration; unlimited curling.<br>
+ <strong>Youth Full:</strong> under 21 as of June 30 prior to the season; may curl in evening leagues.<br>
+ <strong>Social:</strong> signing privileges at the club; no curling privileges.<br>
+ <strong>Capital Fee:</strong> $75 toward the Capital Fund (Sunday Youth and Little Rock $37.50).<br>
+ <strong>Spare Fee:</strong> non-club members sparing in any league $25.00/game.</p>
+ <button class="btn red" onclick="go('register')">Register</button></div>`}
+function vRegPolicy(){return sectionMenu("curling")+`<h2 class="page">Registration Policy</h2>
+<p class="muted">K-W Granite Club Registration Policy 2026-27. Several leagues may be at capacity; preference goes to returning 2025/2026 members while welcoming new members as availability allows.</p>
+<div class="notice"><strong>Registered means a signed form AND paid in full, or signed up for installments.</strong></div>
+<div class="card"><p>Returning members register when registration opens, with preference for the <strong>same league</strong> as last year. <strong>September 1, 2026:</strong> first-come first-served opens to new members.</p>
+<p>Two registration sections: <strong>Individual</strong> and <strong>Team</strong>. Team entries require 3 registered members, at least 2 previously in that league. Returning Individual entries are not guaranteed a spot; date/time factors apply.</p>
+<p>After September 1, once returning same-league members are processed, returning members choosing a new league are slotted first-come first-served, then remaining spots go to new members. At capacity, a wait list is kept by registration date/time; unregistered/unpaid team-entry names are removed if someone is on the wait list.</p></div>
+<div class="scroll"><table><tr><th>Team type</th><th>Composition</th></tr>
+<tr><td><strong>Open</strong></td><td>Any combination of genders, any order</td></tr>
+<tr><td><strong>Mixed</strong></td><td>Two or more different gender identities; Skip/Vice different genders, Lead/Second different genders</td></tr>
+<tr><td><strong>Men</strong></td><td>All players male</td></tr>
+<tr><td><strong>Women</strong></td><td>All players female</td></tr></table></div>
+<p class="muted">Most leagues are team-based and play together all season; convenors assist forming teams. The published league listing indicates throwing order and is official for playoffs, spares and external events. Format exceptions need Board approval. Convenors may request league closure when full, or 5 days before league start.</p>`}
+function vRentalLeagues(){return sectionMenu("curling")+`<h2 class="page">Rental Leagues</h2>
+<p class="muted">Rental leagues run independently with their own membership rules and fees for ice rental. They are often looking for additional curlers, sometimes at reduced rates for KW Granite members; the office has contact names.</p>
+<div class="grid">
+<div class="card"><h3>City Hall League</h3><p class="muted">Sunday 3:30–5:30 PM. Fun open league, social curling. Contact via the club.</p></div>
+<div class="card"><h3>Friday Night Social League</h3><p class="muted">Every Friday 4:45–6:45 PM.</p></div>
+<div class="card"><h3>University of Waterloo Curling League</h3><p class="muted">Sunday 6–8 PM. Casual league for UWaterloo staff, students, faculty and alumni, all levels. Individual or team of 4; $95/person for 6 nights, fall and winter. Students/staff/faculty pay UW Athletics; alumni pay the club.</p></div>
+<div class="card"><h3>Sports for Special Needs / Special Olympics</h3><p class="muted">Sunday afternoons. Contact the club for details.</p></div></div>`}
+function vLearn(){return sectionMenu("curling")+`<h2 class="page">Learn to Curl Program</h2>
+<p>Our popular adult program offers complete instruction for new curlers: six sessions covering throwing, sweeping and how the game is played, with instruction plus playing time and friendly coaches.</p>
+<div class="grid"><div class="card"><h3>When</h3><p>Fall, October–December, Saturday mornings 9 AM–noon.</p>
+<p class="muted">2026 session dates: October 17, October 31, November 7, November 14, November 28, December 5.</p></div>
+<div class="card"><h3>Fee</h3><p class="stat">$225</p><p class="muted">+ HST for six sessions, includes a slider to keep. Bring clean shoes to change into.</p>
+<p>Fee credited toward league fees in January following the fall program, or as a discount the following season.</p></div>
+<div class="card"><h3>Register</h3><p class="muted">Often wait-listed. Membership not required; register directly. Online registration for fall begins August 15.</p>
+<button class="btn red" onclick="go('events')">Event Registration</button> <button class="btn sec" onclick="joinWaitlistBox()">Join the waitlist</button></div></div>`}
+function vCurling101(){return sectionMenu("curling")+`<h2 class="page">Curling 101</h2>
+<div class="card"><h3>A little history</h3><p>Curling's origins are lost to time, but Scottish curlers were playing by the early 16th century on frozen ponds and lochs, sliding natural stones that “curled”, with besoms to clear snow and debris.</p>
+<p>Today's game is strategy, finesse and strength: teams of four try to get their stones closer to the centre of the target circles — the house — than their opponents. All skill levels can play, and curlers compete at older ages than in most sports.</p>
+<p>Respect, honour and tradition are at the core of the sport, and the curling community is close-knit and welcoming worldwide. Tradition says both teams sit together after the game. Come join us.</p>
+<p class="small"><a href="https://www.youtube.com/watch?v=WXHh_wadqPw" target="_blank" rel="noopener">A 2 Minute Guide to Curling (YouTube)</a></p></div>
+<div class="card"><h3>Curling etiquette</h3><ul>
+<li>Start with a handshake, your name, and “Good Curling”. Finish with a handshake and move off the ice; winners traditionally offer refreshments.</li>
+<li>Keep the ice clean: change your shoes, wear curling-only shoes, keep them clean.</li>
+<li>Compliment good shots; respect your opponent.</li>
+<li>Be ready in the hack when your opponent delivers; keep the game moving; be prepared to sweep on release.</li>
+<li>After delivering, move to the side between the hog lines unless you are skip.</li>
+<li>Be courteous: don't distract the opponent in the hack; sweepers stay on the sidelines between hog lines.</li>
+<li>Place the skip's rock in front of the hack.</li>
+<li>Games run a similar length; if you are an end or two behind, pick up the pace, and be ready when the skip puts the broom down.</li></ul></div>`}
+function vTips(){return sectionMenu("curling")+`<h2 class="page">Tips for Improving Speed of Play</h2>
+<p class="muted">“Tips for Ending Slow Play” — two hours is plenty for 8 ends.</p>
+<div class="grid"><div class="card"><h3>All players</h3><ul>
+<li>Be ready 5–10 minutes before game time: handshakes, warm-up, coin toss.</li>
+<li>Sweepers get their own player's next rock; next thrower to the hack on opponent's release.</li>
+<li>After delivering, move to the sidelines/boards. Sweepers ready just outside the near hog line.</li>
+<li>The ice belongs to the opposing team once your rock rests — skip out of the house, others on the sidelines.</li>
+<li>“Curling is not a democracy” — front end: no strategy input unless asked; vices, restraint.</li>
+<li>Rocks needn't be put away in order except at the end of the game.</li></ul></div>
+<div class="card"><h3>Skips &amp; vices</h3><ul>
+<li>Skips: have the first shot planned; call routine shots right away; think two shots ahead.</li>
+<li>Vices: if you can't decide after two looks, get the measuring stick; have quick, definitive answers.</li></ul>
+<h3>General etiquette</h3><ul>
+<li>Good sportsmanship; quiet and still during opponent delivery.</li>
+<li>Stay on your own sheet near the outside; between the hog lines unless skipping or delivering.</li>
+<li>Only skip and vice on the end boards behind the house being delivered to.</li>
+<li>Skips ensure rocks don't go to other sheets or hit hacks/back board.</li></ul></div></div>
+<p class="muted">Try them all, try a few; picking up the pace makes our sport more enjoyable for everyone involved.</p>`}
+function vStick(){return sectionMenu("curling")+`<h2 class="page">Using a Delivery Stick</h2>
+<div class="card"><ul>
+<li>Wear a non-slip gripper on each foot.</li>
+<li>Hack position is the same as regular delivery, but standing.</li>
+<li>The stick is an extension of your arm; keep the delivery arm reasonably straight moving forward.</li>
+<li>In-turn delivery position: 10:00 o'clock. Out-turn: 2:00 o'clock.</li>
+<li>Stone on the line from the centre of your body to the broom; stick on the handle.</li>
+<li>Walk forward at the speed for the requested weight, always on line to the broom.</li>
+<li>The stone must leave the stick before touching the hog line.</li>
+<li>Continue walking as a follow-through after release.</li>
+<li>In-turn: handle at 10:00 until four feet from release, then slowly turn to 12:00 over the last four feet.</li>
+<li>Out-turn: handle at 2:00 until four feet from release, then slowly turn to 1:00 over the last four feet.</li></ul></div>`}
+function vYoga(){return sectionMenu("events")+`<h2 class="page">Yoga</h2>
+<div class="card"><h3>Yoga has arrived at KW Granite Club!</h3>
+<p class="muted">Workshops have run at the club (most recently Saturday, May 10, 2025). Stay tuned for more yoga classes and workshops — contact the club office for current information.</p>
+<button class="btn small sec" onclick="go('contact')">Contact the club</button></div>`}
+function vRentals(){return sectionMenu("rentals")+`<h2 class="page">Ice Rentals</h2>
+<p><strong>Book some ice and have some fun!</strong> Great as an outing with family and friends or a team event for work.</p>
+<div class="grid"><div class="card"><h3>Rates</h3><p class="stat">$110</p><p class="muted">per sheet per hour + HST. If novice or new, an instructor is mandatory: $75 instructor fee for a two-hour period.</p></div>
+<div class="card"><h3>How it works</h3><p class="muted">Normal games are eight players per sheet (4 against 4). An instructor can work with a maximum of 8 to 10 novice individuals, with multiple instructors available for larger groups.</p>
+<p class="muted">All you need is a clean pair of indoor running shoes, comfortable pants and lots of layers — we provide everything else.</p></div>
+<div class="card"><h3>Lounge &amp; food</h3><p class="muted">We have a fully licensed lounge, and food can be arranged through a caterer of your choice.</p>
+<p>To find availability, contact the club at info@kwgranite.com or 519-742-4281.</p>
+<button class="btn" onclick="go('calendar')">Check the Ice Calendar</button></div></div>
+<p class="small muted">Pickleball: no public pickleball program is listed on the club site at this time — ask the office about off-season floor use.</p>`}
+function vBanquets(){return sectionMenu("rentals")+`<h2 class="page">Banquets – Parties</h2>
+<p>KW Granite Club has a great solution for business meetings, private parties, weddings, bonspiels, holiday parties and trade shows. From a simple elegant layout to a more elaborate setting, our banquet hall can help — black or white linens and chair covers let you customize your party, corporate event or reception, in the heart of Waterloo's university district.</p>
+<div class="card"><h3>Our banquet hall rental includes</h3><ul>
+<li>Accommodation for up to 120 guests for dinner</li>
+<li>In-house staff serving all beverages, including draught beer; fully licensed facility</li>
+<li>Inviting, casual bar lounge area for greeting guests</li>
+<li>Air conditioning; wheelchair accessible hall and washrooms; ample free parking</li></ul>
+<p class="muted">Contact the club at info@kwgranite.com or 519-742-4281 to discuss your needs.</p></div>
+<div class="grid"><div class="card"><h3>Payment information</h3><p class="muted">A deposit is required in accordance with club policy to confirm your room booking; the deposit is nonrefundable. Final payment is due on receipt of invoice; 2% per month interest on overdue accounts. Taxes and tips are in addition to rates quoted.</p></div>
+<div class="card"><h3>Additional information</h3><p class="muted">Confetti is not allowed; janitorial charges apply if guests ignore this. Bar closes at 12:00 am; music must stop then; guests vacate by 1:00 AM. The host is responsible for guests' conduct and any damages, and guests must abide by City of Waterloo, AGCO and club rules.</p></div></div>`}
+function vMeetingRooms(){return sectionMenu("rentals")+`<h2 class="page">Meeting Rooms</h2>
+<p class="muted">Book one of our rooms for your next meeting. Make your own meal arrangements with the caterer of your choice.</p>
+<div class="grid">
+<div class="card"><h3>Banquet Hall</h3><p><span class="pill">Seats 120</span></p><p class="muted">Fully licensed · wheelchair accessible · air conditioned · sound system and podium · 70" TV with HDMI cable</p></div>
+<div class="card"><h3>Community Room</h3><p><span class="pill">Seats 25</span></p><p class="muted">Fully licensed · air conditioned · not wheelchair accessible</p></div>
+<div class="card"><h3>Upper Curling Lounge</h3><p><span class="pill">Seats 64</span></p><p class="muted">Fully licensed · wheelchair accessible · sound system · not air conditioned</p></div></div>
+<p>Contact the club at info@kwgranite.com or 519-742-4281 for more information.</p>`}
+function vAbout(){return sectionMenu("club")+`<h2 class="page">About Our Club</h2>
+<div class="card"><h3>A century of curling</h3><p>The KW Granite Club, at 99 Seagram Drive in Waterloo, is celebrating its 100th anniversary in the 2026–27 season. Six sheets of ice, leagues for every age and ability, a licensed lounge overlooking the ice, banquet and meeting space, and a pro shop.</p>
+<p class="muted">League schedules, teams and results are in the members section after login. New curlers are welcome — start with Learn to Curl or a Saturday Nouveau league.</p>
+<div class="row"><button class="btn small narrow" onclick="go('anniversary')">100th Anniversary</button><button class="btn small sec narrow" onclick="go('board')">Board of Directors</button><button class="btn small sec narrow" onclick="go('join')">Become a Member</button></div></div>
+<div class="card"><h3>Volunteers</h3><p class="muted">${S.volunteers.length} volunteer roles filled this season (demo). The club runs on volunteers — bonspiels, youth programs, the newsletter and more.</p><button class="btn small" onclick="volunteerBox()">Volunteer</button></div>
+${sidebarCards()}`}
 function volunteerBox(){if(!S.loggedIn)return loginBox();modal(`<h3>Volunteer</h3><label>Role</label><select id="vrole"><option>Bonspiel kitchen</option><option>Timer</option><option>Learn to Curl helper</option><option>Ice crew helper</option></select>
 <div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="S.volunteers.push({member:S.userId,role:document.querySelector('#vrole').value});audit('Volunteered');save();closeModal();toast('Thanks for volunteering!');render()">Sign up</button></div>`)}
-function vRentals(){return `<h2 class="page">Facility Rentals</h2><p class="muted">Ice, banquet hall, meeting room and bar — one booking, one invoice.</p>
+function vAnniversary(){return sectionMenu("club")+`<h2 class="page">100th Anniversary Celebration</h2>
+<p>Celebrating a century of curling on <strong>January 30, 2027</strong>. Open to members, past members, and anyone connected to the club.</p>
 <div class="grid">
-<div class="card"><h3>Ice rental</h3><p class="muted">Per sheet, per hour. Instructors and equipment available for group events.</p><p><strong>$110</strong>/sheet/hour + HST (demo rate)</p></div>
-<div class="card"><h3>Banquet Hall</h3><p class="muted">Weddings, fundraisers, corporate events overlooking the ice.</p><p><strong>$450</strong>/evening (demo rate)</p></div>
-<div class="card"><h3>Meeting Room &amp; Bar</h3><p class="muted">Board meetings to birthday parties, licensed bar service.</p><p><strong>$150</strong>/half day (demo rate)</p></div></div>
-<div class="card"><h3>Check availability</h3><p class="muted">The ice calendar shows the six sheets. For meeting room, banquet hall or bar availability, ask the GM — room and bar bookings are not shown on the member/public calendar.</p>
-<button class="btn" onclick="go('calendar')">Open Ice Calendar</button> <button class="btn sec" onclick="go('contact')">Ask about a rental</button></div>`}
-function vProshop(){return `<h2 class="page">Pro Shop</h2><p class="muted">Brooms, shoes, grippers, sliders and club apparel. (Demo catalogue.)</p>
-<div class="grid">${[["Carbon broom","$189"],["Curling shoes","$159"],["Gripper","$24"],["Slider","$32"],["Club jacket","$95"],["100th anniversary pin","$15"]].map(([n,p])=>`<div class="card"><h3>${n}</h3><p class="stat" style="font-size:22px">${p}</p><button class="btn small" onclick="toast('Demo shop — no checkout')">Add to order (demo)</button></div>`).join("")}</div>`}
+<div class="card"><h3>Morning Coffee Klatch</h3><p class="muted">8:30–11:00 am. Free coffee and treats drop-in, memorabilia exhibits, watch the bonspiel. Members are invited to lend display items — shoes, brooms, tams, kilts, sweaters, photos.</p></div>
+<div class="card"><h3>Rocks of Ages Retro Bonspiel</h3><p class="muted">Early draw 9:00 am, late draw 10:30 am. Two six-end games, lunch, prizes, after-game snacks. Open format, ages 6–96, minimum two Granite Club members per team. $180/team, $45/person.</p><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div>
+<div class="card"><h3>Children's Activities</h3><p class="muted">12:00–3:00 pm, drop-in activities for ages 5–10.</p></div>
+<div class="card"><h3>On-Ice Ceremony</h3><p class="muted">12:15–1:00 pm. Piper, brief speeches, Ice Dedication and Ceremonial Rock Throw, audible in the Viewing Lounge.</p></div>
+<div class="card"><h3>Pre-order Lunch</h3><p class="muted">11:00 am–2:00 pm. Pork sausage on a bun with sauerkraut, or tofu schnitzel on a bun; vegetable platter and assorted cupcakes. Scavenger hunt and trivia contest.</p><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div>
+<div class="card"><h3>Rockin' the 100th – Dinner &amp; Dance</h3><p class="muted">Dinner by Little Mushroom, music and dancing. Open to members, former members and guests.</p><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div></div>
+<p class="muted">100th Anniversary commemorative pins are available, and sponsorship packages are offered at all levels — see <a href="#" onclick="go('sponsorship');return false">Sponsorship</a>.</p>`}
+function vBoard(){const exec=[["President","Avery Demo501"],["VP Admin","Brooke Demo502"],["VP Curling","Cameron Demo503"],["Treasurer","Dakota Demo504"],["Secretary","Ellis Demo505"],["Past President","Frankie Demo506"]];
+ const chairs=[["House and Property","Greer Demo507"]];
+ const dal=["Hayden Demo508","Ivy Demo509","Jules Demo510","Kendall Demo511","Lane Demo512"];
+ return sectionMenu("club")+`<h2 class="page">Board of Directors and Officers</h2>
+ <p class="muted">Demo names shown in this proof of concept; roles mirror the live site.</p>
+ <h3 class="sec">Executive</h3><div class="scroll"><table><tr><th>Responsibility</th><th>Name (demo)</th></tr>
+ ${exec.map(([r,n])=>`<tr><td><strong>${r}</strong></td><td>${n}</td></tr>`).join("")}</table></div>
+ <h3 class="sec">Committee Chairs</h3><div class="scroll"><table><tr><th>Responsibility</th><th>Name (demo)</th></tr>
+ ${chairs.map(([r,n])=>`<tr><td><strong>${r}</strong></td><td>${n}</td></tr>`).join("")}</table></div>
+ <h3 class="sec">Directors at Large</h3><div class="grid">${dal.map(n=>`<div class="card"><h3>${n}</h3><p class="muted">Director at Large</p></div>`).join("")}</div>
+ <p class="muted">General Manager: John Thomas — gm@kwgranite.com · (519) 742-4281</p>`}
+function vConduct(){return sectionMenu("club")+`<h2 class="page">Members' Code of Conduct</h2>
+<div class="card"><h3>The Club's Commitment to Our Community</h3><p>The board and staff are committed to a welcoming, inclusive environment:</p>
+<ol><li><strong>Creating a Safe Space</strong> — no discrimination, harassment or exclusion on any protected ground.</li>
+<li><strong>Promoting Accessibility</strong> — removing barriers and providing accommodations.</li>
+<li><strong>Fostering Tolerance and Understanding.</strong></li>
+<li><strong>Upholding Player Rights</strong> — to participate, volunteer and contribute.</li></ol></div>
+<div class="card"><h3>Member's Commitment to Our Community</h3>
+<p><strong>Behaviour and etiquette:</strong> sporting behaviour, honesty and integrity; respect rules and officials; no inappropriate anger; observe club etiquette. Excessive alcohol or cannabis use is not tolerated, bartenders refuse service to intoxicated persons, and illicit substances are not tolerated.</p>
+<p><strong>Inclusivity:</strong> discrimination is prohibited on the basis of race, gender, sexual orientation, age, disability, religion or other grounds.</p>
+<p><strong>Safety and well-being:</strong> kindness; no bullying, harassment, sexual harassment or violence; follow safety protocols and proper footwear; be mindful of others' mental and emotional health.</p>
+<p><strong>Facilities and property:</strong> treat facilities and equipment with care; keep the club clean; report damage or maintenance issues.</p></div>
+<div class="card"><h3>Conflict reporting and resolution</h3><p class="muted">Report violations to your League Convenor, a board member, or the club by email. The club may investigate; discipline can range from verbal or written warnings to suspension of league/membership privileges, termination of membership, or removal from the facility.</p></div>`}
+function vNewsletters(){return sectionMenu("club")+`<h2 class="page">Newsletters</h2>
+<div class="card"><h3>December Newsletter</h3><p class="muted">The current issue, with back issues available from the club. Please send content or questions to the club with the subject line “Newsletter”.</p>
+<button class="btn small sec" onclick="go('contact')">Contact the club</button></div>`}
+function vSponsorship(){return sectionMenu("club")+`<h2 class="page">Sponsorship Opportunities</h2>
+<p>Year-long partnership benefits. All sponsorships include a website ad, a display-screen ad all season, and mentions/listing on events.</p>
+<div class="scroll"><table><tr><th>Opportunity</th><th>Price</th></tr>
+<tr><td>Rinkside Sign Board 48" × 36"</td><td>$600/season + sign production</td></tr>
+<tr><td>Scoreboard Sign</td><td>$1,000/season + sign production</td></tr>
+<tr><td>In-Ice Decal 48" × 24"</td><td>$750/season + production</td></tr>
+<tr><td>In-Ice Rings (houses) — home end</td><td>$750/season + decal production</td></tr>
+<tr><td>In-Ice Rings — far end</td><td>$550/season + decal production</td></tr>
+<tr><td>In-Ice Rings — both ends</td><td>$1,200/season + decal production</td></tr>
+<tr><td>Club Event Sponsorship</td><td>$200–$500 as agreed</td></tr></table></div>
+<p class="muted">Approved vendor only for in-ice decals; artwork approval required. Multi-sponsorship discount: an extra 10% off the entire sponsorship if more than one item is selected.</p>
+<p>Contact the club at info@kwgranite.com, Attention: John Thomas, or call 519-742-4281. <em>Hurry hard and share the growing popularity of curling!</em></p>`}
+function vSponsors(){return sectionMenu("club")+`<h2 class="page">Our Sponsors</h2>
+<p>Please support our sponsors — their partnerships help our board, staff and volunteers provide a competitive and social atmosphere. Interested in sponsoring? See <a href="#" onclick="go('sponsorship');return false">Sponsorship Opportunities</a> or contact the office at 519-742-4281.</p>
+<div class="grid">${SPONSORS.map(x=>`<div class="card"><h3>${esc(x)}</h3><p class="muted">Club sponsor</p></div>`).join("")}</div>`}
+function vLinks(){return sectionMenu("club")+`<h2 class="page">Links</h2>
+<div class="grid"><div class="card"><h3>ONTCURL</h3><p class="small"><a href="https://ontcurl.com" target="_blank" rel="noopener">ontcurl.com</a></p></div>
+<div class="card"><h3>Canadian Curling Association</h3><p class="small"><a href="https://www.curling.ca" target="_blank" rel="noopener">curling.ca</a></p></div>
+<div class="card"><h3>Club swag store</h3><p class="small"><a href="https://kwgranite.w2pshop.com" target="_blank" rel="noopener">kwgranite.w2pshop.com</a></p></div>
+<div class="card"><h3>Facebook</h3><p class="small"><a href="https://www.facebook.com/KWGranite" target="_blank" rel="noopener">facebook.com/KWGranite</a></p></div></div>`}
+function vProshop(){return `<h2 class="page">Pro Shop</h2>
+<p>The pro shop carries curling products from <strong>Asham, BalancePlus, Goldline and Hardline</strong> for members and non-members at member-friendly prices: shoes, grippers, brooms, broom heads, gloves, men's and women's apparel, timing devices, protective head gear, delivery devices and more. Items or sizes not on display can be ordered.</p>
+<div class="grid"><div class="card"><h3>Hours &amp; payment</h3><p class="muted">Open during club hours. Cash, debit, Visa, MasterCard and member chit accepted.</p>
+<p class="muted">Questions: proshop@kwgranite.com or (519) 742-4281.</p></div>
+<div class="card"><h3>Club swag online store</h3><p class="muted">More than 40 items of club clothing and anniversary gear. Create a login and order at will.</p>
+<p class="small"><a href="https://kwgranite.w2pshop.com" target="_blank" rel="noopener">kwgranite.w2pshop.com</a></p></div></div>`}
 function vContact(){return `<h2 class="page">Contact</h2><div class="grid">
-<div class="card"><h3>Club</h3><p>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6<br>(519) 742-4281<br>info@kwgranite.com (demo)</p><p class="muted">Office Mon–Fri 9:00 AM – 4:00 PM</p></div>
+<div class="card"><h3>KW Granite Club</h3><p>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6<br>(519) 742-4281</p>
+<p>General inquiries: info@kwgranite.com<br>General Manager (John Thomas): gm@kwgranite.com<br>Pro shop: proshop@kwgranite.com</p>
+<p class="muted">Office Mon–Fri 9:00 AM – 4:00 PM; Sat/Sun by appointment. Club hours follow the curling schedule.</p>
+<p class="small">Follow us: <a href="https://www.facebook.com/KWGranite" target="_blank" rel="noopener">facebook.com/KWGranite</a></p></div>
 <div class="card"><h3>Send a message</h3><label>Name</label><input id="ctName"><label>Email</label><input id="ctEmail"><label>Message</label><textarea id="ctMsg" rows="4"></textarea>
 <button class="btn" style="margin-top:12px" onclick="audit('Contact form submitted (mock)');toast('Message sent (mock) — we reply within two business days')">Send</button></div></div>`}
-function vJoin(){return `<h2 class="page">Become a Member</h2><p class="muted">One account for leagues, spares, events and your bar tab.</p>
-<div class="grid">${Object.entries(S.fees).map(([t,f])=>`<div class="card"><h3>${esc(t)}</h3><p class="stat">${money(f)}</p><p class="muted">per season + HST (demo pricing)</p><button class="btn" onclick="go('register',{type:'${esc(t)}'})">Register</button></div>`).join("")}</div>
-<div class="notice">New curler? Start with <a href="#" onclick="go('league',{id:'l6'});return false">Learn to Curl</a> — graduates get a credit toward their first league season.</div>`}
+function vPrivacy(){return `<h2 class="page">Privacy Policy</h2>
+<p class="muted">Effective October 1, 2012. Summary of the club's published policy.</p>
+<div class="card"><p>The policy governs the collection, use and disclosure of personal information in club activities, balancing privacy rights with club needs. It covers personal information knowingly disclosed (individual basis) and website-use information (aggregate basis).</p>
+<p>Registration information — name, phone, mailing address, email, preferences and comments — is used only for the purposes indicated or implied. Email correspondence may be retained with the address and responses.</p>
+<p>Website-use logging records non-identifying information only, in summary form with limited retention: visit dates/times, browser types and versions, operating systems, screen resolutions and colour depths, referring sites and visitor domains. It does not record names, mailing addresses, phone numbers or email addresses, uses no web beacons or clear GIFs, and recorded information is never sold or shared.</p>
+<p>Cookies are used only for the convenient operation of some web applications, not to track individual browsing; all are session cookies expiring when the browser closes.</p>
+<p class="muted">Questions: contact the club.</p></div>`}
+function vRefund(){return `<h2 class="page">Refund Policy</h2>
+<div class="card"><p>Refunds are decided case by case, at the board's sole discretion.</p>
+<p class="muted">Contact the club office at info@kwgranite.com or 519-742-4281 to discuss a refund.</p></div>`}
 function vDashboard(){
  if(!S.loggedIn)return vHome();
  const m=me(),arrears=S.members.filter(x=>x.balance>0),myGames=S.games.filter(g=>S.teams.some(t=>(t.id===g.home||t.id===g.away)&&t.roster.some(r=>r.member===m.id))).slice(0,5);
  let extra="";
  if(isConvenor())extra+=`<div class="card"><h3>Convenor — your leagues</h3><p class="muted">${S.spares.filter(x=>myLeagues().includes(x.league)).length} spares listed · ${S.freeAgents.filter(x=>myLeagues().includes(x.league)).length} free agents in your leagues</p><button class="btn small" onclick="go('leagues')">Manage leagues</button></div>`;
  if(can.gm())extra+=`<div class="card"><h3>GM</h3><p class="muted">${arrears.length} members with balances totalling ${money(arrears.reduce((a,x)=>a+x.balance,0))} · ${S.bookings.length} bookings this view</p><button class="btn small" onclick="go('reports')">Reports</button> <button class="btn small sec" onclick="go('bar')">House accounts</button></div>`;
- if(can.admin())extra+=`<div class="card"><h3>Admin</h3><p class="muted">Season ${S.season} · ${S.members.length} demo members · ${S.audit.length} audit entries</p><button class="btn small" onclick="go('admin')">System admin</button></div>`;
+ if(can.admin())extra+=`<div class="card"><h3>Admin</h3><p class="muted">Season ${S.season} · ${S.members.length} members (demo scale) · ${S.audit.length} audit entries</p><button class="btn small" onclick="go('admin')">System admin</button></div>`;
  return memberMenu()+`<h2 class="page">Welcome, ${esc(m.name.split(" ")[0])}</h2><p class="muted">Season ${S.season} · viewing as ${S.role}</p>
  ${standing(m)?"":`<div class="notice bad">Your account has a balance of <strong>${money(m.balance)}</strong>. Members must be paid up to be in good standing (By-law 2.12(f)). <button class="btn small red" onclick="go('bar')">Pay now (mock)</button></div>`}
- <div class="kpi"><div class="card"><div class="stat">${S.members.length}</div><div class="muted">Demo members</div></div>
+ <div class="kpi"><div class="card"><div class="stat">${S.members.length}</div><div class="muted">Members (demo scale)</div></div>
  ${can.gm()?`<div class="card"><div class="stat">${S.members.filter(standing).length}</div><div class="muted">In good standing</div></div>`:`<div class="card"><div class="stat">${S.leagues.length}</div><div class="muted">Leagues</div></div>`}
  <div class="card"><div class="stat">${S.events.length}</div><div class="muted">Upcoming events</div></div>
  <div class="card"><div class="stat">${money(m.balance)}</div><div class="muted">Your balance</div></div></div>
@@ -342,7 +619,7 @@ function vCalendar(){
  }
  const weekBookings=visibleBookings().filter(b=>days.some(d=>isoD(d)===b.date));
  const sheetHours=weekBookings.filter(b=>b.res.startsWith("Sheet")).reduce((a,b)=>a+(b.end-b.start),0);
- return memberMenu()+`<h2 class="page">${canSeeFacility()?"Ice &amp; Facility Calendar":"Ice Calendar"}</h2><p class="muted">${canSeeFacility()?"GM/Admin view: sheets, meeting room, banquet hall and bar. Members and the public see ice sheets only.":"Ice sheets only. Meeting room, banquet hall and bar bookings are a GM/Admin view."} Conflicts are blocked when you book — no silent double-bookings, every change logged.</p>
+ return memberMenu()+sectionMenu("events")+`<h2 class="page">${canSeeFacility()?"Club Calendar — Ice &amp; Facility":"Club Calendar"}</h2><p class="muted">${canSeeFacility()?"GM/Admin view: sheets, meeting room, banquet hall and bar. Members and the public see ice sheets only.":"Ice sheets only. Meeting room, banquet hall and bar bookings are a GM/Admin view."} Conflicts are blocked when you book — no silent double-bookings, every change logged.</p>
  <div class="row"><span class="narrow"><button class="btn sec small" onclick="calWeek--;render()">← Prev week</button>
  <button class="btn sec small" onclick="calWeek=0;render()">This week</button>
  <button class="btn sec small" onclick="calWeek++;render()">Next week →</button></span>
@@ -409,12 +686,18 @@ function standings(leagueId){
  return Object.values(rows).sort((x,y)=>y.pts-x.pts||(y.pf-y.pa)-(x.pf-x.pa));
 }
 function vLeagues(){
- return memberMenu()+`<h2 class="page">Leagues</h2><p class="muted">Schedules, teams, standings and spares — one place, always current.</p>
+ return memberMenu()+sectionMenu("curling")+`<h2 class="page">Leagues</h2><p class="muted">We offer leagues for all levels of experience and competitive interest. Team and roster counts mirror the club's real scale; all people are fictional. Schedules, teams and results are in the members section after login.</p>
  <div class="grid">${S.leagues.map(l=>{const n=S.teams.filter(t=>t.league===l.id).length;return `<div class="card"><span class="pill">${esc(l.day)} · ${esc(l.time)}</span>
  <h3 style="margin-top:8px">${esc(l.name)}</h3><p class="muted">${esc(l.desc)}</p>
- <p class="small">Convenor: ${esc(l.convenor)} · Sheets ${esc(l.sheets)} · ${n?n+" teams":"registration open"} · ${money(l.fee)} league fee</p>
+ <p class="small">Convenor: ${esc(l.convenor)} (demo) · ${n?n+" teams":"jitney — teams made weekly"}${l.rostered?" · "+l.rostered+" rostered":""} · ${money(l.fee)} prize fund</p>
  <button class="btn small" onclick="go('league',{id:'${l.id}'})">View league</button>
  <button class="btn small sec" onclick="go('register',{league:'${l.id}'})">Register</button></div>`}).join("")}</div>
+ <h3 class="sec">Rental leagues</h3><div class="grid">
+ <div class="card"><h3>City Hall League</h3><p class="muted">Sunday 3:30–5:30 PM · fun open league</p></div>
+ <div class="card"><h3>Friday Night Social League</h3><p class="muted">Fridays 4:45–6:45 PM</p></div>
+ <div class="card"><h3>UW Curling League</h3><p class="muted">Sunday 6–8 PM · $95/person for 6 nights</p></div>
+ <div class="card"><h3>Special Olympics</h3><p class="muted">Sunday afternoons</p></div></div>
+ <p class="small"><a href="#" onclick="go('rentalleagues');return false">Rental league details</a></p>
  <h3 class="sec">Free agents — looking for a team</h3><div class="scroll"><table><tr><th>Member</th><th>League</th><th>Note</th></tr>
  ${S.freeAgents.map(f=>`<tr><td>${esc(mName(f.member))}</td><td>${esc(lName(f.league))}</td><td>${esc(f.note)}</td></tr>`).join("")}</table></div>
  ${S.loggedIn?`<button class="btn sec small" onclick="freeAgentBox()">Add me as a free agent</button>`:""}`;
@@ -429,7 +712,7 @@ function vLeague(){
  let body="";
  if(leagueTab==="standings"){const st=standings(l.id);
   body=st.length?`<div class="scroll"><table><tr><th>#</th><th>Team</th><th>Div</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>PF</th><th>PA</th></tr>
-  ${st.map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.team.name)}</strong></td><td>${r.team.division}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td><strong>${r.pts}</strong></td><td>${r.pf}</td><td>${r.pa}</td></tr>`).join("")}</table></div>
+  ${st.slice(0,100).map((r,i)=>`<tr><td>${i+1}</td><td><strong>${esc(r.team.name)}</strong></td><td>${r.team.division}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td><strong>${r.pts}</strong></td><td>${r.pf}</td><td>${r.pa}</td></tr>`).join("")}</table></div>
   <p class="small muted">Standings compute live from entered results — enter a score under Games and watch this table move.</p>`
   :`<div class="card empty">No teams yet — registration is open.<br><button class="btn" style="margin-top:10px" onclick="go('register',{league:'${l.id}'})">Register</button></div>`;}
  if(leagueTab==="games"){const gs=S.games.filter(g=>g.league===l.id).sort((a,b)=>a.date.localeCompare(b.date));
@@ -438,7 +721,7 @@ function vLeague(){
   <span class="narrow"><button class="btn sec small" onclick="exportGames('${l.id}','xlsx')">XLSX</button></span>
   <span class="narrow"><button class="btn sec small" onclick="importGamesBox('${l.id}')">Import games CSV</button></span></div>`:""}
   <div class="scroll"><table><tr><th>Date</th><th>Sheet</th><th>Game</th><th>Score</th>${canManageLeague(l.id)?"<th>Result</th>":""}</tr>
-  ${gs.map(g=>`<tr><td>${g.date}<br><span class="muted small">${esc(g.time)}</span></td><td>${esc(g.sheet)}</td>
+  ${gs.slice(0,100).map(g=>`<tr><td>${g.date}<br><span class="muted small">${esc(g.time)}</span></td><td>${esc(g.sheet)}</td>
   <td>${esc(tName(g.home))} vs ${esc(tName(g.away))}</td><td>${g.homeScore==null?'<span class="pill grey">Upcoming</span>':"<strong>"+g.homeScore+" – "+g.awayScore+"</strong>"}</td>
   ${canManageLeague(l.id)?`<td><span class="row" style="min-width:170px"><input id="hs-${g.id}" type="number" min="0" value="${g.homeScore??""}" style="padding:6px"><input id="as-${g.id}" type="number" min="0" value="${g.awayScore??""}" style="padding:6px"><button class="btn small narrow" onclick="saveResult('${g.id}')">Save</button></span></td>`:""}</tr>`).join("")||'<tr><td colspan="5" class="muted">No games yet.</td></tr>'}</table></div>`;}
  if(leagueTab==="teams"){const ts=S.teams.filter(t=>t.league===l.id);
@@ -451,7 +734,7 @@ function vLeague(){
   <td>${S.loggedIn&&s.member===S.userId?`<button class="btn small sec" onclick="leaveSpare('${l.id}')">Remove me</button>`:""}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">No spares listed.</td></tr>'}</table></div>
   ${S.loggedIn?`<button class="btn small" onclick="joinSpare('${l.id}')">Add me as a spare</button>`:`<button class="btn small" onclick="loginBox()">Log in to spare</button>`}`;}
  return memberMenu()+`<p><a href="#" onclick="go('leagues');return false">← All leagues</a></p>
- <h2 class="page">${esc(l.name)}</h2><p class="muted">${esc(l.day)} · ${esc(l.time)} · Sheets ${esc(l.sheets)} · Convenor ${esc(l.convenor)} · ${money(l.fee)} league fee</p>
+ <h2 class="page">${esc(l.name)}</h2><p class="muted">${esc(l.day)} · ${esc(l.time)} · Convenor ${esc(l.convenor)} (demo) · ${money(l.fee)} prize fund · ${S.teams.filter(t=>t.league===l.id).length} teams${l.rostered?" · "+l.rostered+" rostered players":""}</p>
  <p>${esc(l.desc)}</p>
  <div class="tabs">${tabs.map(([t,label])=>`<button class="${leagueTab===t?'active':''}" onclick="leagueTab='${t}';render()">${label}</button>`).join("")}</div>${body}`;
 }
@@ -495,11 +778,12 @@ function vMembers(){
  const wait=S.waitlist.filter(w=>can.gm()||(isConvenor()&&myLeagues().some(id=>lName(id)===w.forWhat)));
  return memberMenu()+`<h2 class="page">Members</h2><p class="muted">${can.gm()?"Minimal profile by design. Good standing follows the balance — paid up means good standing (By-law 2.12(f)).":isConvenor()?"Members in your league(s). Standing and exports are scoped to your league.":"Member directory. Balances and standing are private — you can see your own on your account."}</p>
  <div class="row"><span><input placeholder="Search name…" value="${esc(params.q||"")}" oninput="params.q=this.value;render();const i=document.querySelector('input[placeholder^=Search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></span>
- <span class="narrow"><select onchange="params.f=this.value;render()">${[["all","Everyone"],...(can.gm()?[["good","Good standing"],["owing","With balance"]]:[]),["Adult Full","Adult Full"],["Social","Social"],["Junior","Junior"]].map(([v,l])=>`<option value="${v}" ${f===v?"selected":""}>${l}</option>`).join("")}</select></span>
+ <span class="narrow"><select onchange="params.f=this.value;render()">${[["all","Everyone"],...(can.gm()?[["good","Good standing"],["owing","With balance"]]:[]),["Adult-Full","Adult-Full"],["Adult-Limited","Adult-Limited"],["Daytime-Full","Daytime-Full"],["Saturday-Limited","Saturday-Limited"],["Student","Student"],["Youth-Full","Youth-Full"],["Youth-Limited","Youth-Limited"],["Little Rock","Little Rock"],["Social","Social"]].map(([v,l])=>`<option value="${v}" ${f===v?"selected":""}>${l}</option>`).join("")}</select></span>
  ${canExport?`<span class="narrow"><button class="btn sec small" onclick="exportMembers()">${isConvenor()?"Export my league members CSV":"Export CSV"}</button> <button class="btn sec small" onclick="exportMembers('xlsx')">XLSX</button></span>`:""}</div>
  <div class="scroll"><table><tr><th>Member</th><th>Type</th>${can.gm()||isConvenor()?"<th>Balance</th><th>Standing</th>":""}</tr>
- ${list.map(m=>`<tr><td><a href="#" onclick="go('member',{id:'${m.id}'});return false"><strong>${esc(m.name)}</strong></a>${showStanding(m)?`<br><span class="muted small">${esc(m.email)}</span>`:""}</td>
+ ${list.slice(0,100).map(m=>`<tr><td><a href="#" onclick="go('member',{id:'${m.id}'});return false"><strong>${esc(m.name)}</strong></a>${showStanding(m)?`<br><span class="muted small">${esc(m.email)}</span>`:""}</td>
  <td>${esc(m.type)}</td>${can.gm()||isConvenor()?(showStanding(m)?`<td>${money(m.balance)}</td><td>${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Not in good standing</span>'}</td>`:"<td>—</td><td>—</td>"):""}</tr>`).join("")||'<tr><td colspan="4" class="empty">No members match.</td></tr>'}</table></div>
+ <p class="small muted">Showing ${Math.min(100,list.length)} of ${list.length} members — search to narrow.</p>
  ${can.gm()||isConvenor()?`<h3 class="sec">Waitlist</h3><div class="scroll"><table><tr><th>Name</th><th>For</th><th>Since</th><th></th></tr>
  ${wait.map(w=>`<tr><td>${esc(w.name)}<br><span class="muted small">${esc(w.email)}</span></td><td>${esc(w.forWhat)}</td><td>${w.date}</td>
  <td><button class="btn small" onclick="promoteWaitlist('${w.id}')">Offer spot</button></td></tr>`).join("")||'<tr><td colspan="4" class="muted">Waitlist empty.</td></tr>'}</table></div>`:""}`;
@@ -534,7 +818,7 @@ function saveProfile(id){const m=S.members.find(x=>x.id===id);if(!(can.gm()||(S.
  audit("Updated profile for "+m.name);save();render();toast("Profile saved")}
 function refundReg(id){const r=S.registrations.find(x=>x.id===id);confirmBox("Refund registration?","Mock Stripe refund of "+money(r.amount)+" for "+r.conf+".",()=>{
  r.status="Refunded";audit("Refunded "+r.conf+" "+money(r.amount)+" (mock Stripe)");save();render();toast("Refund issued (mock)")})}
-let regSel={type:"Adult Full",leagues:[]};
+let regSel={type:"Adult-Full",leagues:[]};
 function vRegister(){
  if(params.type)regSel.type=params.type;if(params.league&&!regSel.leagues.includes(params.league))regSel.leagues.push(params.league);
  const fee=S.fees[regSel.type]||0,leagueFees=regSel.leagues.reduce((a,id)=>a+(S.leagues.find(l=>l.id===id)||{fee:0}).fee,0);
@@ -551,7 +835,7 @@ function vRegister(){
  <p class="muted">Subtotal <span style="float:right">${money(sub)}</span><br>HST 13% <span style="float:right">${money(tax)}</span></p>
  <p style="font-size:20px"><strong>Total <span style="float:right">${money(total)}</span></strong></p>
  <button class="btn red" style="width:100%" onclick="stripeBox(${total.toFixed(2)},'registration')">Pay with Stripe (mock)</button>
- <p class="small muted">Offline payment (cheque/cash at office) is recorded by staff in the live system.</p>
+ <p class="small muted">Plus $75 capital fee per curler and prize fund per league entered (13% HST except prize funds). Offline payment (cheque/cash at office) is recorded by staff in the live system.</p>
  <button class="btn sec" style="width:100%" onclick="joinWaitlistBox()">Join a waitlist instead</button></div></div>`;
 }
 function toggleLeague(id,on){regSel.leagues=on?[...new Set([...regSel.leagues,id])]:regSel.leagues.filter(x=>x!==id);render()}
@@ -595,7 +879,7 @@ function vBar(){
  const owing=S.members.filter(x=>x.balance>0);
  const aging=d=>{const days=Math.floor((Date.now()-new Date(d))/864e5);return days>60?"60+ days":days>30?"31–60 days":"0–30 days"};
  return memberMenu()+`<h2 class="page">Bar &amp; House Accounts</h2><p class="muted">Charge to your account at the bar; statements monthly; balance paid = good standing.</p>
- ${can.gm()?`<div class="row"><span><label>Member</label><select onchange="go('bar',{member:this.value})">${S.members.map(x=>`<option value="${x.id}" ${x.id===m.id?"selected":""}>${esc(x.name)} — ${money(x.balance)}</option>`).join("")}</select></span></div>`:""}
+ ${can.gm()?`<div class="row"><span><label>Member (owing first, first 100 — or open from Members)</label><select onchange="go('bar',{member:this.value})">${[...S.members].sort((a,b)=>b.balance-a.balance).slice(0,100).concat(S.members.find(x=>x.id===m.id)&&![...S.members].sort((a,b)=>b.balance-a.balance).slice(0,100).some(x=>x.id===m.id)?[m]:[]).map(x=>`<option value="${x.id}" ${x.id===m.id?"selected":""}>${esc(x.name)} — ${money(x.balance)}</option>`).join("")}</select></span></div>`:""}
  <div class="grid"><div class="card"><h3>${esc(m.name)}</h3><p class="stat">${money(m.balance)}</p>
  <p>${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Not in good standing</span>'}</p>
  ${chs.length?`<div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Amount</th><th>Age</th></tr>
@@ -646,7 +930,7 @@ function eventConflicts(data,excludeEventId){const out=[];
  return out}
 function seatsLeft(e){return Math.max(0,e.cap-S.registrants.filter(r=>r.event===e.id&&r.status!=="Waitlist").reduce((a,r)=>a+r.qty,0))}
 function vEvents(){
- return memberMenu()+`<h2 class="page">Bonspiels &amp; Events</h2><p class="muted">Register and pay in one flow; waitlist when full.</p>
+ return memberMenu()+sectionMenu("events")+`<h2 class="page">Bonspiel &amp; Event Registration</h2><p class="muted">Register and pay in one flow; waitlist when full. Registered counts mirror the live site; registrants are fictional.</p>
  ${can.gm()?`<button class="btn small" onclick="eventBox()">+ New event</button>`:""}
  <div class="grid">${[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).map(e=>{const left=seatsLeft(e);return `<div class="card"><span class="pill">${eventDateLabel(e)}</span> ${left?`<span class="pill ok">${left} spots left</span>`:'<span class="pill bad">Full — waitlist</span>'}
  <h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p class="small">Ice: <strong>${allocationLabel(e)}</strong></p><p><strong>${money(e.price)}</strong> per person${e.coupon?` · coupon <code>${esc(e.coupon)}</code> saves ${e.discount}% (demo)`:""}</p>
@@ -655,7 +939,7 @@ function vEvents(){
  <button class="btn small sec" onclick="exportRegistrants('${e.id}','csv')">Registrants CSV</button>
  <button class="btn small sec" onclick="exportRegistrants('${e.id}','xlsx')">XLSX</button>`:""}</div>`}).join("")}</div>
  ${can.gm()?`<h3 class="sec">Registrants</h3><div class="scroll"><table><tr><th>Event</th><th>Name</th><th>Qty</th><th>Amount</th><th>Status</th></tr>
- ${S.registrants.map(r=>`<tr><td>${esc((S.events.find(e=>e.id===r.event)||{}).name||"")}</td><td>${esc(r.name)}</td><td>${r.qty}</td><td>${money(r.amount)}</td><td><span class="pill ${r.status==="Paid"?"ok":r.status==="Waitlist"?"warn":"grey"}">${esc(r.status)}</span></td></tr>`).join("")}</table></div>`:""}`;
+ ${S.registrants.slice(0,100).map(r=>`<tr><td>${esc((S.events.find(e=>e.id===r.event)||{}).name||"")}</td><td>${esc(r.name)}</td><td>${r.qty}</td><td>${money(r.amount)}</td><td><span class="pill ${r.status==="Paid"?"ok":r.status==="Waitlist"?"warn":"grey"}">${esc(r.status)}</span></td></tr>`).join("")}</table></div><p class="small muted">Showing ${Math.min(100,S.registrants.length)} of ${S.registrants.length} registrants — export per event for the full list.</p>`:""}`;
 }
 function toggleEvIce(){const c=document.querySelector('input[name="evIceChoice"]:checked');const f=$("#evIceFields");if(f)f.style.display=c&&c.value==="ice"?"block":"none"}
 function syncEvDates(){window._evDates=[...document.querySelectorAll(".evDateInput")].map(i=>i.value)}
@@ -734,7 +1018,7 @@ function exportRegistrants(eventId,kind){if(!guardExport(can.gm(),"event registr
 <script>
 function emailLists(){
  if(isConvenor())return S.leagues.filter(l=>myLeagues().includes(l.id)).map(l=>[l.name,leagueMemberIds(l.id).size]);
- const lists=[["Current Members",S.members.length],["All Members (incl. past)",S.members.length+6],
+ const lists=[["Current Members",S.members.length],["All Members",S.members.length],
  ["In good standing",S.members.filter(standing).length],["With balance owing",S.members.filter(m=>!standing(m)).length],
  ["Volunteers",S.volunteers.length],["Spares",new Set(S.spares.map(s=>s.member)).size],["Free agents",S.freeAgents.length]];
  S.leagues.forEach(l=>lists.push([l.name,S.registrations.filter(r=>r.leagues.includes(l.id)).length]));
@@ -805,8 +1089,8 @@ function vAdmin(){
  <button class="btn sec" onclick="rolloverBox()">Start rollover (mock)</button>
  <h3 style="margin-top:18px">Demo data</h3><button class="btn sec" onclick="resetDemo()">Reset demo</button></div></div>
  <h3 class="sec">Users &amp; roles</h3><div class="scroll"><table><tr><th>Member</th><th>Email</th><th>Role</th></tr>
- ${S.members.map(m=>`<tr><td>${esc(m.name)}</td><td class="small">${esc(m.email)}</td>
- <td><select style="width:auto;padding:6px" onchange="setUserRole('${m.id}',this.value)">${["Member","Convenor","GM","Admin"].map(r=>`<option ${m.role===r?"selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`;
+ ${S.members.slice(0,100).map(m=>`<tr><td>${esc(m.name)}</td><td class="small">${esc(m.email)}</td>
+ <td><select style="width:auto;padding:6px" onchange="setUserRole('${m.id}',this.value)">${["Member","Convenor","GM","Admin"].map(r=>`<option ${m.role===r?"selected":""}>${r}</option>`).join("")}</select></td></tr>`).join("")}</table></div><p class="small muted">Showing first 100 of ${S.members.length} users.</p>`;
 }
 function saveSettings(){S.season=$("#adSeason").value;Object.keys(S.fees).forEach(t=>{const el=document.getElementById("fee-"+t);if(el)S.fees[t]=+el.value});
  audit("Updated season/fees settings");save();render();toast("Settings saved")}
@@ -823,11 +1107,11 @@ function vAudit(){
  return memberMenu()+`<h2 class="page">Audit Log</h2><p class="muted">Every change, who and when. This is the trail CCM doesn't have.</p>
  <button class="btn small" onclick="exportAudit()">Export CSV</button> <button class="btn small sec" onclick="exportAudit('xlsx')">XLSX</button>
  <div class="scroll"><table><tr><th>When</th><th>Who</th><th>What</th></tr>
- ${S.audit.map(a=>`<tr><td class="small">${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join("")}</table></div>`;
+ ${S.audit.slice(0,200).map(a=>`<tr><td class="small">${esc(a.when)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join("")}</table></div>`;
 }
 function exportAudit(fmt){if(!guardExport(can.admin(),"audit log"))return;
  downloadRows("audit-log",[["When","Who","What"],...S.audit.map(a=>[a.when,a.who,a.what])],fmt);toast("Audit log exported")}
-const VIEWS={home:vHome,about:vAbout,rentals:vRentals,proshop:vProshop,contact:vContact,join:vJoin,dashboard:vDashboard,
+const VIEWS={home:vHome,curling:vCurling,join:vJoin,rates:vRates,regpolicy:vRegPolicy,rentalleagues:vRentalLeagues,learn:vLearn,curling101:vCurling101,tips:vTips,stick:vStick,yoga:vYoga,rentals:vRentals,banquets:vBanquets,meetingrooms:vMeetingRooms,about:vAbout,anniversary:vAnniversary,board:vBoard,conduct:vConduct,newsletters:vNewsletters,sponsorship:vSponsorship,sponsors:vSponsors,links:vLinks,proshop:vProshop,contact:vContact,privacy:vPrivacy,refund:vRefund,dashboard:vDashboard,
  calendar:vCalendar,leagues:vLeagues,league:vLeague,members:vMembers,member:vMember,register:vRegister,bar:vBar,
  events:vEvents,email:vEmail,reports:vReports,admin:vAdmin,audit:vAudit};
 function render(){
