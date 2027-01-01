@@ -24,7 +24,7 @@ visit `http://localhost:8000`. State persists in `localStorage`
 (`kwg-poc-v3`); **Reset demo** (footer) restores seed data.
 
 ### Board demo path (~5 minutes)
-1. **Home** — public site mirroring kwgranite.com: 100th Anniversary, December newsletter, swag store, holiday hours, sponsors. Browse Curling / Club Events / Facility Rentals / Our Club submenus for the full public content.
+1. **Home** — public site mirroring kwgranite.com: 100th Anniversary, December newsletter, swag store, holiday hours. The hero's right panel is a **rotating sponsor block** ("Thank you to our sponsors", one sponsor every ~4 seconds, pauses on hover/tap, static list for reduced-motion visitors) — the old rings-and-rocks graphic and the pill above the hero title are gone. Public section navigation is a **mega dropdown** (UX rebuild, Jan 1, 2027): hover/tap Curling, Club Events, Facility Rentals or Our Club in the top nav and a grouped panel opens (Curling → Join / Play / Learn); Esc or an outside click closes it; on phones the panel stacks full-width. Section pages carry no pill-group sub-nav anymore.
 2. **Member Login** — pick Alex Demo1 (Admin). You land on the **Personal
    Dashboard** (structure chosen by Ron, Dec 31, 2026: Personal Dashboard in
    front, App Shell behind it): greeting + good-standing status, then personal
@@ -37,6 +37,17 @@ visit `http://localhost:8000`. State persists in `localStorage`
    top horizontal scroll nav. Logged-out visitors keep the classic public
    top-nav site. Use "View as" Member/Convenor/GM/Admin to show visibility
    differences.
+2b. **Inline editing** (Jan 1, 2027) — logged in as Admin (Alex Demo1), an
+   "Editing: on" chip shows in the user bar: tap any page text (hero, section
+   intros, card text, league names/descriptions) and type — Enter or tap away
+   saves instantly with a "Saved ✓" toast. Switch to Casey Demo3 (Convenor):
+   the same tap-to-edit works **only on his own leagues** (Monday Night Open,
+   Wednesday Night Men — name, day/time line, description, on the league page
+   and on the Leagues cards); trying it on another league is denied and
+   logged. Every edit and denial lands in the **Audit Log** as
+   old text → new text. Edits persist (localStorage). Rates, fees, balances
+   and scores are *not* free-text editable — they stay in their controlled
+   flows (awaiting Ron's ruling).
 3. **Ice Calendar** — week + day-by-sheet views (ice sheets only for public/member/convenor; switch View as GM/Admin to see Meeting Room, Banquet Hall and Bar bookings too); tap a slot to book; try
    double-booking Sheet A Monday 7 PM (blocked); book inside Wednesday Night
    Men block (intrusion warning); download iCal; change log below.
@@ -48,11 +59,12 @@ visit `http://localhost:8000`. State persists in `localStorage`
 7. **Events** — the 5 real events (100th Bonspiel/Lunch/Dinner Dance, Founders, Crokispiel) at live registered counts; register, waitlist, registrant CSV/XLSX; edit an event's ice allocation and watch the calendar follow.
 8. **Email / Reports / Admin / Audit** — auto-derived lists, mock send with
    stats; live reports with CSV/XLSX; season/fees settings, user roles,
-   rollover mock; full audit trail with export.
+   rollover mock; full audit trail with export (including inline-edit entries
+   with old → new text).
 
 ## What's built (all working in-browser)
 Public website mirroring the live menu (Home; Curling: Become a Member, Rates 2026-2027, Leagues, Registration Policy, Rental Leagues, Learn to Curl, Curling 101, Tips, Delivery Stick; Club Events: Club Calendar, Bonspiel & Event Registration, Yoga; Facility Rentals: Ice/Banquets/Meeting Rooms; Our Club: About, 100th Anniversary, Board (demo names), Code of Conduct, Newsletters, Sponsorship, Sponsors, Links; Pro Shop; Privacy/Refund) ·
-mock login + role switcher with real visibility · personal dashboard (per-member cards from their own games/leagues/balance/event registrations) inside an App Shell sidebar for all logged-in views · calendar
+mega dropdown public navigation (grouped panels, no pill-group sub-nav) · rotating sponsor thank-you block in the hero · uniform cards with fixed line budgets (title 2 lines, description 3–4 lines, "…more" expands in place) and buttons pinned to a common card baseline · inline text editing for Admin (any page text) and Convenors (own league only), every edit audit-logged old → new and persisted · mock login + role switcher with real visibility · personal dashboard (per-member cards from their own games/leagues/balance/event registrations) inside an App Shell sidebar for all logged-in views · calendar
 week/day, book/edit/cancel, conflict blocking, league-block intrusion warning,
 maintenance blocks, iCal download, utilization, change log · leagues with
 divisions/teams/rosters, round-robin generation, results → live standings,
@@ -73,6 +85,7 @@ Stripe checkout/refunds (no charge), email sending/opens, authentication
 all data. XLSX export is a real Office Open XML workbook generated in-browser (no library); every export offers CSV and XLSX.
 
 ## Verification
+Headless jsdom suite 265/265 (Jan 1, 2027, UX rebuild): all 40 views render for public/member/convenor/GM/admin; hero pill and rings-and-rocks graphic absent, sponsor block present with all 7 sponsors, rotation timer running, advancing on the real 4 s timer, pausing on hover, and a static list under reduced-motion; pill-group sub-nav absent from all section pages; mega dropdown opens with correct groups, links navigate, Esc/outside-click/toggle close it; event and league cards carry clamped titles/descriptions, "…more" expand/collapse, and buttons in a bottom-pinned footer; Admin inline edit of the hero title saves, persists across a reload, and writes an audit entry with old → new (visible in the Audit Log view); Convenor edits his own league, is denied (and audit-logged) on another league by both the save handler and a click; Members see no editing affordance and no chip; Bar Operations denial, ice-only calendar, export denial, GM exports and real XLSX all still verified.
 Headless jsdom suite 45/45 (Dec 31, 2026, dashboard + app-shell restructure): all 40 views render for public/member/convenor/GM/admin, sidebar present and navigable for every role (absent when logged out), dashboard cards verified against the logged-in member's own data (next game league/sheet from their roster, leagues listed, balance identical to the Bar page), Bar Operations/Reports denials still audit-logged, member export denial audit-logged, GM CSV/XLSX and BarOps XLSX exports download, ice-only calendar for member/convenor, facility calendar for GM. Earlier suite 28/28 (Dec 30, 2026 upgrade): exact member-type counts
 (566), exact league team/rostered counts (18 leagues, 281 teams, no member
 rostered twice in a league), 581 paid registrations, 5 events at live
@@ -86,7 +99,7 @@ the board.
 
 ## Known gaps
 About/Newsletters pages are thin on the live site (no extractable body), so
-the demo carries summaries; sponsor logos are name pills, not images; no
+the demo carries summaries; sponsor names are styled text, not logo images (hero sponsor block rotates them; Sponsors page lists them); no
 pickleball page exists publicly (noted on Ice Rentals). No backend/database/multi-user sync; no real auth/MFA; bar POS workflow
 illustrative pending discovery; standings points are simple W2/T1 (league
 points systems vary); calendar is hourly slots, not minute-level; month view

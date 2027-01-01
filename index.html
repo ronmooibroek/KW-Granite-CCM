@@ -93,6 +93,47 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
  .sidenav nav button{white-space:nowrap;width:auto;min-height:40px}
  .sidenav .foot{flex-direction:row;flex-wrap:wrap;align-items:center}
 }
+
+/* UX rebuild (Ron, Jan 1 2027): card line budgets, mega dropdown, sponsor rotation, inline editing. */
+.grid{align-items:stretch}
+.grid>.card{margin-top:0;margin-bottom:0;display:flex;flex-direction:column;height:100%}
+.kpi>.card{margin-top:0;margin-bottom:0}
+.cardfoot{margin-top:auto;padding-top:12px}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.clamp2{-webkit-line-clamp:2;min-height:2.9em}
+.clamp3{-webkit-line-clamp:3;min-height:4.35em}
+.clamp4{-webkit-line-clamp:4;min-height:5.8em}
+.clamp.open{-webkit-line-clamp:unset;min-height:0}
+.tclamp{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2;line-height:1.25;min-height:2.5em}
+.morebtn{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--blue);cursor:pointer;padding:2px 4px}
+.morebtn:hover{text-decoration:underline}
+.meta-fixed{min-height:1.5em}
+/* Mega dropdown (public top nav) */
+.megapanel{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:3px solid var(--blue);box-shadow:0 18px 34px rgba(20,40,60,.18);z-index:45}
+.megapanel .in{max-width:1180px;margin:auto;padding:20px 16px 24px}
+.mega-cols{display:flex;gap:34px;flex-wrap:wrap}
+.mega-col{min-width:180px}
+.mega-col h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.mega-col button{display:block;background:none;border:0;font:inherit;font-weight:600;color:var(--granite2);padding:6px 4px;cursor:pointer;text-align:left;border-radius:6px;width:100%}
+.mega-col button:hover{background:var(--ice2);color:var(--blue)}
+.mega-col button.cur{color:var(--blue);font-weight:800}
+@media(max-width:760px){.mega-cols{flex-direction:column;gap:18px}.megapanel .in{padding:14px 16px 18px}}
+/* Sponsor rotation block (hero) */
+.sponsorbox{text-align:center;max-width:340px;padding:10px}
+.sponsorbox .sp-title{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2);margin-bottom:14px}
+.sp-stage{position:relative;min-height:96px;display:flex;align-items:center;justify-content:center}
+.sp-item{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:850;color:var(--granite);line-height:1.2;opacity:0;transition:opacity .6s ease;padding:0 8px}
+.sp-item.on{opacity:1;position:relative}
+.sp-dots{display:flex;gap:7px;justify-content:center;margin-top:14px}
+.sp-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--blue);background:#fff;cursor:pointer;padding:0}
+.sp-dot.on{background:var(--blue)}
+.sponsorbox .sp-note{margin-top:12px;font-size:13px;color:var(--mut)}
+.sponsorbox .sp-list{margin-top:10px;font-size:12px;color:var(--mut);line-height:1.7}
+/* Inline editing affordance (Admin/Convenor only; classes only added in those views) */
+.editable{border-radius:4px}
+.editable:hover{outline:1px dotted var(--blue);outline-offset:3px;cursor:text}
+.editable:focus{outline:1px dotted var(--blue);outline-offset:3px}
+.editable.editing{outline:2px solid var(--blue);outline-offset:2px;background:#fffbe6;cursor:text}
 </style></head><body>
 <div class="demo">DEMO — public club content and real league/member scale, with fictional people. Nothing here is connected to club systems; payments and email are mocked.</div>
 <div class="topstrip"><div class="in"><span>99 Seagram Drive, Waterloo, Ontario N2L 3B6</span><span>Office Mon–Fri 9:00 AM – 4:00 PM · (519) 742-4281</span></div></div>
@@ -100,7 +141,7 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
 <div class="logo" onclick="go('home')"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#14507d"/><circle cx="50" cy="50" r="36" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#c0272d"/><circle cx="50" cy="50" r="14" fill="#fff"/><circle cx="50" cy="50" r="6" fill="#f2b705"/></svg>
 <div><div class="name">KW <span>GRANITE</span> CLUB</div><div class="tag">Curling · Waterloo, Ontario · Est. 1927</div></div></div>
 <nav class="main" id="mainnav"></nav>
-</div></header>
+</div><div id="megapanel" class="megapanel" hidden></div></header>
 <div class="userbar"><div class="in" id="userbar"></div></div>
 <main class="wrap" id="app"></main>
 <footer class="site"><div class="in">
@@ -214,13 +255,14 @@ function seed(){
   waitlist:shuffle(pools.adult,61).slice(0,6).map((m,i)=>({id:"w"+(i+1),name:m.name,email:m.email,forWhat:"Learn to Curl",date:"2026-12-"+String(10+i).padStart(2,"0")})),
   emails:[{id:"em1",list:"Current Members",subject:"Holiday hours and the 100th Anniversary (demo)",sent:"2026-12-20",recipients:566,opens:341}],
   templates:[{name:"Registration confirmation",body:"Thanks for registering for {season}. Confirmation {conf}."},{name:"Booking confirmation",body:"Your booking {title} on {date} is confirmed."},{name:"Payment receipt",body:"Receipt for {amount}. Thank you."}],
-  fees,
+  fees, edits:{},
   audit:[{when:"2026-12-30 09:00",who:"System",what:"Demo seeded: real public content and league/member scale, fictional people"}]};
 
 }
 const store={mem:null,get(){try{return localStorage.getItem("kwg-poc-v3")}catch(e){return this.mem}},set(v){this.mem=v;try{localStorage.setItem("kwg-poc-v3",v)}catch(e){/* sandboxed preview: keep state in memory */}}};
 let S;try{S=JSON.parse(store.get())||seed()}catch(e){S=seed()}
 if(!S||!Array.isArray(S.members)||!S.members.length)S=seed();
+if(!S.edits||typeof S.edits!=="object"||Array.isArray(S.edits))S.edits={};
 let view="home",params={},calWeek=0,calMode="week",leagueTab="standings";
 const save=()=>store.set(JSON.stringify(S));
 const me=()=>S.members.find(m=>m.id===S.userId)||S.members[0];
@@ -285,7 +327,7 @@ const myLeagueMemberIds=()=>{const ids=new Set();myLeagues().forEach(id=>leagueM
 const canSeeMember=m=>can.gm()||(S.loggedIn&&m.id===S.userId)||(isConvenor()&&myLeagueMemberIds().has(m.id));
 function denyExport(what){audit("Denied export attempt: "+what+" ("+(S.loggedIn?S.role:"Public")+")");toast("Exports are for GM/Admin, and convenors for their own league only")}
 function guardExport(ok,what){if(!ok){denyExport(what);return false}return true}
-function go(v,p){view=v;params=p||{};render();window.scrollTo(0,0)}
+function go(v,p){closeMega();view=v;params=p||{};render();window.scrollTo(0,0)}
 </script>
 <script>
 function iceSVG(){return `<svg width="320" height="300" viewBox="0 0 320 300" role="img" aria-label="Curling sheet illustration">
@@ -297,12 +339,82 @@ function iceSVG(){return `<svg width="320" height="300" viewBox="0 0 320 300" ro
 <g><ellipse cx="205" cy="150" rx="17" ry="13" fill="#9aa7b1"/><rect x="196" y="132" width="18" height="8" rx="4" fill="#c0272d"/></g>
 <g><ellipse cx="118" cy="185" rx="17" ry="13" fill="#9aa7b1"/><rect x="109" y="167" width="18" height="8" rx="4" fill="#f2b705"/></g>
 </svg>`}
+// Card text helpers (Ron, Jan 1 2027): fixed line budgets keep card rows aligned;
+// overflow text is clamped and revealed with a "…more" toggle (expands in place).
+function clampText(text,lines,editKey){
+ const t=String(text??"");const cls=lines===2?"clamp2":lines===4?"clamp4":"clamp3";
+ const need=t.length>lines*58;
+ const attr=editKey?edAttr(editKey):"";
+ return `<span class="clamp ${cls}"${attr}>${esc(t)}</span>`+(need?` <button type="button" class="morebtn" onclick="toggleMore(this)">…more</button>`:"");
+}
+function toggleMore(b){const sp=b.previousElementSibling;if(!sp)return;const open=sp.classList.toggle("open");b.textContent=open?"less":"…more"}
+// Mega dropdown navigation (Ron, Jan 1 2027 — pick "E"): public section sub-pages live in a
+// grouped panel under the top nav. Section pages themselves carry no pill-group sub-nav.
+const MEGA={
+ curling:{label:"Curling",views:["curling","join","rates","regpolicy","rentalleagues","learn","curling101","tips","stick","leagues","league"],groups:[
+  ["Join",[["join","Become a Member"],["rates","Rates 2026-2027"],["regpolicy","Registration Policy"]]],
+  ["Play",[["leagues","Leagues"],["rentalleagues","Rental Leagues"],["learn","Learn to Curl"]]],
+  ["Learn",[["curling101","Curling 101"],["tips","Tips for Speed of Play"],["stick","Using a Delivery Stick"]]]]},
+ events:{label:"Club Events",views:["events","yoga","calendar"],groups:[
+  ["Events",[["calendar","Club Calendar"],["events","Bonspiel & Event Registration"]]],
+  ["More at the club",[["yoga","Yoga"],["anniversary","100th Anniversary"]]]]},
+ rentals:{label:"Facility Rentals",views:["rentals","banquets","meetingrooms"],groups:[
+  ["Rentals",[["rentals","Ice Rentals"],["banquets","Banquets – Parties"],["meetingrooms","Meeting Rooms"]]]]},
+ about:{label:"Our Club",views:["about","anniversary","board","conduct","newsletters","sponsorship","sponsors","links"],groups:[
+  ["About",[["about","About Our Club"],["anniversary","100th Anniversary"],["board","Board of Directors"]]],
+  ["Members",[["conduct","Code of Conduct"],["newsletters","Newsletters"]]],
+  ["Support",[["sponsorship","Sponsorship"],["sponsors","Our Sponsors"],["links","Links"]]]]}
+};
+let openMegaKey=null;
+function megaSectionOf(v){for(const k of Object.keys(MEGA))if(MEGA[k].views.includes(v))return k;return null}
 function navHTML(){
- const items=[["home","Home"],["curling","Curling"],["events","Club Events"],["rentals","Facility Rentals"],["about","Our Club"],["proshop","Pro Shop"]];
- let h=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("");
+ const cur=megaSectionOf(view);
+ let h=`<button class="${view==='home'?'active':''}" onclick="go('home')">Home</button>`;
+ for(const k of Object.keys(MEGA)){const sec=MEGA[k];
+  h+=`<button class="${cur===k?'active':''}" data-mega="${k}" aria-expanded="${openMegaKey===k?'true':'false'}" onmouseenter="openMega('${k}')" onclick="toggleMega('${k}')">${sec.label} ▾</button>`;}
+ h+=`<button class="${view==='proshop'?'active':''}" onclick="go('proshop')">Pro Shop</button>`;
  if(S.loggedIn)h+=`<button class="${view==='dashboard'?'active':''}" onclick="go('dashboard')">My Club</button>`;
  else h+=`<button onclick="loginBox()">Member Login</button><button class="cta" onclick="go('join')">Become a Member</button>`;
  return h;
+}
+function openMega(k){const panel=$("#megapanel");if(!panel)return;openMegaKey=k;const sec=MEGA[k];
+ panel.innerHTML=`<div class="in"><div class="mega-cols">${sec.groups.map(([g,links])=>`<div class="mega-col"><h4>${esc(g)}</h4>${links.map(([v,l])=>`<button class="${view===v?'cur':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`).join("")}</div></div>`;
+ panel.hidden=false;
+ document.querySelectorAll("[data-mega]").forEach(b=>b.setAttribute("aria-expanded",b.getAttribute("data-mega")===k?"true":"false"));
+}
+function toggleMega(k){if(openMegaKey===k&&!$("#megapanel").hidden)closeMega();else openMega(k)}
+function closeMega(){openMegaKey=null;const panel=$("#megapanel");if(panel)panel.hidden=true;
+ document.querySelectorAll("[data-mega]").forEach(b=>b.setAttribute("aria-expanded","false"))}
+document.addEventListener("click",e=>{if(openMegaKey&&!e.target.closest("header.site"))closeMega()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMega()});
+// Sponsor rotation (hero): one sponsor at a time, ~4s crossfade, pauses on hover/tap,
+// and does not rotate at all for visitors who prefer reduced motion.
+let spIdx=0,spTimer=null,spPaused=false;
+const reducedMotion=()=>!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function sponsorBlock(){
+ return `<div class="sponsorbox" id="sponsorBox">
+ <div class="sp-title">Thank you to our sponsors</div>
+ <div class="sp-stage">${SPONSORS.map((x,i)=>`<div class="sp-item${i===0?" on":""}">${esc(x)}</div>`).join("")}</div>
+ ${reducedMotion()?`<div class="sp-list">${SPONSORS.map(esc).join("<br>")}</div>`:`<div class="sp-dots">${SPONSORS.map((x,i)=>`<button type="button" class="sp-dot${i===0?" on":""}" onclick="showSponsor(${i},true)" aria-label="Show sponsor ${esc(x)}"></button>`).join("")}</div>`}
+ <div class="sp-note">Please support the businesses that support our club.</div></div>`;
+}
+function showSponsor(i,manual){
+ spIdx=((i%SPONSORS.length)+SPONSORS.length)%SPONSORS.length;
+ document.querySelectorAll(".sp-item").forEach((el,j)=>el.classList.toggle("on",j===spIdx));
+ document.querySelectorAll(".sp-dot").forEach((el,j)=>el.classList.toggle("on",j===spIdx));
+ if(manual)startSponsors();
+}
+function startSponsors(){
+ if(spTimer){clearInterval(spTimer);spTimer=null}
+ const box=$("#sponsorBox");if(!box||reducedMotion()||spPaused)return;
+ spTimer=setInterval(()=>showSponsor(spIdx+1),4000);
+}
+function initSponsors(){
+ const box=$("#sponsorBox");if(!box)return;
+ box.addEventListener("mouseenter",()=>{spPaused=true;if(spTimer){clearInterval(spTimer);spTimer=null}});
+ box.addEventListener("mouseleave",()=>{spPaused=false;startSponsors()});
+ box.addEventListener("click",()=>{spPaused=!spPaused;if(spPaused){if(spTimer){clearInterval(spTimer);spTimer=null}}else startSponsors()});
+ startSponsors();
 }
 function userbarHTML(){
  if(!S.loggedIn)return `<span>Members: log in for schedules, standings, spares and your account.</span><span class="sp"></span>
@@ -310,7 +422,7 @@ function userbarHTML(){
  const m=me();
  return `<span><strong>${esc(m.name)}</strong> · ${esc(m.type)} · ${standing(m)?'<span class="pill ok">Good standing</span>':'<span class="pill bad">Balance '+money(m.balance)+'</span>'}</span>
  <span class="searchbox" style="min-width:220px;flex:0 1 280px"><input placeholder="Search…" oninput="globalSearch(this.value)" style="padding:7px 10px"><span id="sres"></span></span>
- <span class="sp"></span><label style="color:#cfe0ec;margin:0">View as</label>
+ <span class="sp"></span>${(can.admin()||isConvenor())?'<span class="pill warn" id="edithint">Editing: on — tap text to edit'+(can.admin()?" (all text)":" (your league)")+'</span>':""}<label style="color:#cfe0ec;margin:0">View as</label>
  <select onchange="setRole(this.value)">${["Member","Convenor","GM","Admin"].map(r=>`<option ${S.role===r?"selected":""}>${r}</option>`).join("")}</select>
  <button class="btn sec small" onclick="logout()">Log out</button>`;
 }
@@ -351,13 +463,7 @@ function shellHTML(content){
  </aside><div class="shellmain">${content}</div></div>`;
 }
 const SPONSORS=["Reids Chocolates","Doug Coulter Team","Cowan Insurance Group","Carlsberg","Goldline Curling","JDI Cleaning Services","Briarfield Gardens – Retirement Living"];
-function sectionMenu(section){
- const menus={curling:[["join","Become a Member"],["rates","Rates 2026-2027"],["leagues","Leagues"],["regpolicy","Registration Policy"],["rentalleagues","Rental Leagues"],["learn","Learn to Curl"],["curling101","Curling 101"],["tips","Tips for Speed of Play"],["stick","Using a Delivery Stick"]],
- events:[["calendar","Club Calendar"],["events","Bonspiel & Event Registration"],["yoga","Yoga"]],
- rentals:[["rentals","Ice Rentals"],["banquets","Banquets – Parties"],["meetingrooms","Meeting Rooms"]],
- club:[["about","About Our Club"],["anniversary","100th Anniversary"],["board","Board of Directors"],["conduct","Code of Conduct"],["newsletters","Newsletters"],["sponsorship","Sponsorship"],["sponsors","Our Sponsors"],["links","Links"]]};
- return `<div class="tabs">${(menus[section]||[]).map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join("")}</div>`;
-}
+function sectionMenu(section){return ""} // Pill-group sub-nav removed (Ron, Jan 1 2027): replaced by the mega dropdown in the top nav.
 function sidebarCards(){return `<div class="grid">
  <div class="card"><h3>Location</h3><p>99 Seagram Drive<br>Waterloo, Ontario N2L 3B6</p><p class="small"><a href="https://maps.google.com/?q=99+Seagram+Drive+Waterloo+ON" target="_blank" rel="noopener">Map</a></p></div>
  <div class="card"><h3>Club Hours</h3><p><strong>Holiday Hours</strong><br>Dec 24 closes 12:00 PM<br>Closed Dec 25 – Jan 1, 2027 inclusive<br>Regular programs return Jan 2, 2027</p>
@@ -365,36 +471,37 @@ function sidebarCards(){return `<div class="grid">
  <p class="muted small">Club hours based on curling schedules. For appointments call 519-742-4281.</p></div>
  <div class="card"><h3>Contact Info</h3><p>Phone (519) 742-4281<br>General inquiries: info@kwgranite.com<br>General Manager: John Thomas, gm@kwgranite.com<br>Pro shop: proshop@kwgranite.com</p>
  <p class="small">Follow us: <a href="https://www.facebook.com/KWGranite" target="_blank" rel="noopener">facebook.com/KWGranite</a></p></div></div>
- <div class="card"><h3>Our Sponsors</h3><p>${SPONSORS.map(x=>`<span class="pill" style="margin:2px">${esc(x)}</span>`).join("")}</p></div>`}
+ <div class="card"><h3>Our Sponsors</h3><p class="small" style="line-height:1.8">${SPONSORS.map(esc).join("<br>")}</p><p class="small"><a href="#" onclick="go('sponsors');return false">Thank you to our sponsors</a></p></div>`}
 function vHome(){
- const up=[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).slice(0,3).map(e=>`<div class="card"><span class="pill">${eventDateLabel(e)}</span><h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p><strong>${money(e.price)}</strong> per person · ${seatsLeft(e)} spots left</p><button class="btn small" onclick="go('events')">Register</button></div>`).join("");
- return `<section class="hero"><div class="txt"><span class="pill warn">100th Anniversary · January 30, 2027</span>
- <h1>A century of curling, friendship and community.</h1><p>It's time to celebrate 100 years of the KW Granite Club! Members, past members, and anyone with a connection to the club are welcome on <strong>January 30, 2027</strong> — the Rocks of Ages Retro Bonspiel, pork sausage lunch, and Rockin' the 100th Dinner &amp; Dance.</p>
+ const up=[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).slice(0,3).map(e=>`<div class="card"><div><span class="pill">${eventDateLabel(e)}</span></div><h3 class="tclamp" style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${clampText(e.desc,3)}</p><div class="cardfoot"><p style="margin:0 0 8px"><strong>${money(e.price)}</strong> per person · ${seatsLeft(e)} spots left</p><button class="btn small" onclick="go('events')">Register</button></div></div>`).join("");
+ const heroP="It's time to celebrate 100 years of the KW Granite Club! Members, past members, and anyone with a connection to the club are welcome on <strong>January 30, 2027</strong> — the Rocks of Ages Retro Bonspiel, pork sausage lunch, and Rockin' the 100th Dinner &amp; Dance.";
+ return `<section class="hero"><div class="txt">
+ <h1${edAttr("home:heroTitle")}>${esc(edText("home:heroTitle","A century of curling, friendship and community."))}</h1><p${edAttr("home:heroText")}>${edHTML("home:heroText",heroP)}</p>
  <div class="row"><button class="btn red narrow" onclick="go('anniversary')">100th Anniversary Details</button><button class="btn sec narrow" onclick="go('events')">Register for Events</button><button class="btn sec narrow" onclick="go('join')">Become a Member</button></div></div>
- <div class="art">${iceSVG()}</div></section>
+ <div class="art">${sponsorBlock()}</div></section>
  <div class="kpi">
  <div class="card"><div class="stat">6</div><div class="muted">Sheets of ice</div></div>
  <div class="card"><div class="stat">${S.leagues.length}</div><div class="muted">House leagues</div></div>
  <div class="card"><div class="stat">${S.members.length}</div><div class="muted">Members (demo scale)</div></div>
  <div class="card"><div class="stat">1927</div><div class="muted">Established</div></div></div>
  <h3 class="sec">Club news</h3><div class="grid">
- <div class="card"><h3>December Newsletter</h3><p class="muted">The December issue is out, with back issues available. Send content or questions to the club with the subject line “Newsletter”.</p><button class="btn small sec" onclick="go('newsletters')">Newsletters</button></div>
- <div class="card"><h3>Club swag online store</h3><p class="muted">More than 40 items available — create a login and order at will. Order and pay before December 1 and your order will be ready for Christmas.</p><p class="small"><a href="https://kwgranite.w2pshop.com" target="_blank" rel="noopener">kwgranite.w2pshop.com</a></p></div>
- <div class="card"><h3>Holiday hours</h3><p class="muted">Dec 24 closes at 12:00 PM. Closed Dec 25 through Jan 1, 2027 inclusive. Regular programs return Jan 2, 2027.</p></div></div>
+ <div class="card"><h3${edAttr("home:news1Title")}>${esc(edText("home:news1Title","December Newsletter"))}</h3><p class="muted">${clampText(edText("home:news1Text","The December issue is out, with back issues available. Send content or questions to the club with the subject line “Newsletter”."),3,"home:news1Text")}</p><div class="cardfoot"><button class="btn small sec" onclick="go('newsletters')">Newsletters</button></div></div>
+ <div class="card"><h3${edAttr("home:news2Title")}>${esc(edText("home:news2Title","Club swag online store"))}</h3><p class="muted">${clampText(edText("home:news2Text","More than 40 items available — create a login and order at will. Order and pay before December 1 and your order will be ready for Christmas."),3,"home:news2Text")}</p><div class="cardfoot"><p class="small" style="margin:0"><a href="https://kwgranite.w2pshop.com" target="_blank" rel="noopener">kwgranite.w2pshop.com</a></p></div></div>
+ <div class="card"><h3${edAttr("home:news3Title")}>${esc(edText("home:news3Title","Holiday hours"))}</h3><p class="muted">${clampText(edText("home:news3Text","Dec 24 closes at 12:00 PM. Closed Dec 25 through Jan 1, 2027 inclusive. Regular programs return Jan 2, 2027."),3,"home:news3Text")}</p></div></div>
  <h3 class="sec">Upcoming events</h3><div class="grid">${up}</div>
  <div class="grid">
- <div class="card"><h3>New to curling?</h3><p class="muted">Learn to Curl: six Saturday-morning sessions with complete instruction, $225 + HST, slider included — credited toward league fees.</p><button class="btn small" onclick="go('learn')">Learn to Curl</button></div>
- <div class="card"><h3>League schedules</h3><p class="muted">League schedules, teams and results can all be found in the members section once you log in.</p><button class="btn small" onclick="${S.loggedIn?"go('leagues')":"loginBox()"}">${S.loggedIn?"My Leagues":"Member Login"}</button></div>
- <div class="card"><h3>Rent the club</h3><p class="muted">Ice at $110/sheet/hour, banquet hall for up to 120, meeting rooms and a licensed lounge.</p><button class="btn small" onclick="go('rentals')">Facility Rentals</button></div>
+ <div class="card"><h3>New to curling?</h3><p class="muted">${clampText("Learn to Curl: six Saturday-morning sessions with complete instruction, $225 + HST, slider included — credited toward league fees.",3)}</p><div class="cardfoot"><button class="btn small" onclick="go('learn')">Learn to Curl</button></div></div>
+ <div class="card"><h3>League schedules</h3><p class="muted">${clampText("League schedules, teams and results can all be found in the members section once you log in.",3)}</p><div class="cardfoot"><button class="btn small" onclick="${S.loggedIn?"go('leagues')":"loginBox()"}">${S.loggedIn?"My Leagues":"Member Login"}</button></div></div>
+ <div class="card"><h3>Rent the club</h3><p class="muted">${clampText("Ice at $110/sheet/hour, banquet hall for up to 120, meeting rooms and a licensed lounge.",3)}</p><div class="cardfoot"><button class="btn small" onclick="go('rentals')">Facility Rentals</button></div></div>
  </div>${sidebarCards()}`;
 }
 function vCurling(){return sectionMenu("curling")+`<h2 class="page">Curling</h2>
-<p class="muted">We offer leagues for all levels of experience and competitive interest. If you're not sure exactly what you want, contact the club by email or phone at 519-742-4281 — we'll be happy to tell you about each league and find the right one for your skill and competitive or social interest.</p>
+<p class="muted"${edAttr("curling:intro")}>${esc(edText("curling:intro","We offer leagues for all levels of experience and competitive interest. If you're not sure exactly what you want, contact the club by email or phone at 519-742-4281 — we'll be happy to tell you about each league and find the right one for your skill and competitive or social interest."))}</p>
 <div class="grid">
-<div class="card"><h3>Become a Member</h3><p class="muted">New members are confirmed to the league of their choice first-come, first-served from September 1, space permitting.</p><button class="btn small" onclick="go('join')">Membership</button></div>
-<div class="card"><h3>Rates 2026-2027</h3><p class="muted">Adult Full $795, Limited $555, Daytime from $430, Student/Youth $365, Little Rock $135, Social $130 (+ HST).</p><button class="btn small" onclick="go('rates')">Full rate table</button></div>
-<div class="card"><h3>Leagues</h3><p class="muted">${S.leagues.length} house leagues, ${S.teams.length} teams — daytime, evening, mixed, men's, women's, youth and new-curler leagues.</p><button class="btn small" onclick="go('leagues')">All leagues</button></div>
-<div class="card"><h3>Learn to Curl</h3><p class="muted">Six Saturday sessions, $225 + HST, complete instruction for new curlers.</p><button class="btn small" onclick="go('learn')">Program details</button></div></div>`}
+<div class="card"><h3${edAttr("curling:card1Title")}>${esc(edText("curling:card1Title","Become a Member"))}</h3><p class="muted">${clampText(edText("curling:card1Text","New members are confirmed to the league of their choice first-come, first-served from September 1, space permitting."),3,"curling:card1Text")}</p><div class="cardfoot"><button class="btn small" onclick="go('join')">Membership</button></div></div>
+<div class="card"><h3${edAttr("curling:card2Title")}>${esc(edText("curling:card2Title","Rates 2026-2027"))}</h3><p class="muted">${clampText(edText("curling:card2Text","Adult Full $795, Limited $555, Daytime from $430, Student/Youth $365, Little Rock $135, Social $130 (+ HST)."),3,"curling:card2Text")}</p><div class="cardfoot"><button class="btn small" onclick="go('rates')">Full rate table</button></div></div>
+<div class="card"><h3${edAttr("curling:card3Title")}>${esc(edText("curling:card3Title","Leagues"))}</h3><p class="muted">${clampText(edText("curling:card3Text",S.leagues.length+" house leagues, "+S.teams.length+" teams — daytime, evening, mixed, men's, women's, youth and new-curler leagues."),3,"curling:card3Text")}</p><div class="cardfoot"><button class="btn small" onclick="go('leagues')">All leagues</button></div></div>
+<div class="card"><h3${edAttr("curling:card4Title")}>${esc(edText("curling:card4Title","Learn to Curl"))}</h3><p class="muted">${clampText(edText("curling:card4Text","Six Saturday sessions, $225 + HST, complete instruction for new curlers."),3,"curling:card4Text")}</p><div class="cardfoot"><button class="btn small" onclick="go('learn')">Program details</button></div></div></div>`}
 function vJoin(){return sectionMenu("curling")+`<h2 class="page">Become a Member</h2>
 <p>Thank you for your interest in becoming a member of the KW Granite Curling Club.</p>
 <div class="notice"><strong>New members will be confirmed to the league of their choice on a first-come first-served basis according to the date of registration, space permitting. These assignments will begin on September 1, 2026.</strong></div>
@@ -438,12 +545,12 @@ function vRegPolicy(){return sectionMenu("curling")+`<h2 class="page">Registrati
 function vRentalLeagues(){return sectionMenu("curling")+`<h2 class="page">Rental Leagues</h2>
 <p class="muted">Rental leagues run independently with their own membership rules and fees for ice rental. They are often looking for additional curlers, sometimes at reduced rates for KW Granite members; the office has contact names.</p>
 <div class="grid">
-<div class="card"><h3>City Hall League</h3><p class="muted">Sunday 3:30–5:30 PM. Fun open league, social curling. Contact via the club.</p></div>
-<div class="card"><h3>Friday Night Social League</h3><p class="muted">Every Friday 4:45–6:45 PM.</p></div>
-<div class="card"><h3>University of Waterloo Curling League</h3><p class="muted">Sunday 6–8 PM. Casual league for UWaterloo staff, students, faculty and alumni, all levels. Individual or team of 4; $95/person for 6 nights, fall and winter. Students/staff/faculty pay UW Athletics; alumni pay the club.</p></div>
-<div class="card"><h3>Sports for Special Needs / Special Olympics</h3><p class="muted">Sunday afternoons. Contact the club for details.</p></div></div>`}
+<div class="card"><h3>City Hall League</h3><p class="muted">${clampText("Sunday 3:30–5:30 PM. Fun open league, social curling. Contact via the club.",3)}</p></div>
+<div class="card"><h3>Friday Night Social League</h3><p class="muted">${clampText("Every Friday 4:45–6:45 PM.",3)}</p></div>
+<div class="card"><h3>University of Waterloo Curling League</h3><p class="muted">${clampText("Sunday 6–8 PM. Casual league for UWaterloo staff, students, faculty and alumni, all levels. Individual or team of 4; $95/person for 6 nights, fall and winter. Students/staff/faculty pay UW Athletics; alumni pay the club.",3)}</p></div>
+<div class="card"><h3>Sports for Special Needs / Special Olympics</h3><p class="muted">${clampText("Sunday afternoons. Contact the club for details.",3)}</p></div></div>`}
 function vLearn(){return sectionMenu("curling")+`<h2 class="page">Learn to Curl Program</h2>
-<p>Our popular adult program offers complete instruction for new curlers: six sessions covering throwing, sweeping and how the game is played, with instruction plus playing time and friendly coaches.</p>
+<p${edAttr("learn:intro")}>${esc(edText("learn:intro","Our popular adult program offers complete instruction for new curlers: six sessions covering throwing, sweeping and how the game is played, with instruction plus playing time and friendly coaches."))}</p>
 <div class="grid"><div class="card"><h3>When</h3><p>Fall, October–December, Saturday mornings 9 AM–noon.</p>
 <p class="muted">2026 session dates: October 17, October 31, November 7, November 14, November 28, December 5.</p></div>
 <div class="card"><h3>Fee</h3><p class="stat">$225</p><p class="muted">+ HST for six sessions, includes a slider to keep. Bring clean shoes to change into.</p>
@@ -499,7 +606,7 @@ function vYoga(){return sectionMenu("events")+`<h2 class="page">Yoga</h2>
 <p class="muted">Workshops have run at the club (most recently Saturday, May 10, 2025). Stay tuned for more yoga classes and workshops — contact the club office for current information.</p>
 <button class="btn small sec" onclick="go('contact')">Contact the club</button></div>`}
 function vRentals(){return sectionMenu("rentals")+`<h2 class="page">Ice Rentals</h2>
-<p><strong>Book some ice and have some fun!</strong> Great as an outing with family and friends or a team event for work.</p>
+<p${edAttr("rentals:intro")}>${edHTML("rentals:intro","<strong>Book some ice and have some fun!</strong> Great as an outing with family and friends or a team event for work.")}</p>
 <div class="grid"><div class="card"><h3>Rates</h3><p class="stat">$110</p><p class="muted">per sheet per hour + HST. If novice or new, an instructor is mandatory: $75 instructor fee for a two-hour period.</p></div>
 <div class="card"><h3>How it works</h3><p class="muted">Normal games are eight players per sheet (4 against 4). An instructor can work with a maximum of 8 to 10 novice individuals, with multiple instructors available for larger groups.</p>
 <p class="muted">All you need is a clean pair of indoor running shoes, comfortable pants and lots of layers — we provide everything else.</p></div>
@@ -525,7 +632,7 @@ function vMeetingRooms(){return sectionMenu("rentals")+`<h2 class="page">Meeting
 <div class="card"><h3>Upper Curling Lounge</h3><p><span class="pill">Seats 64</span></p><p class="muted">Fully licensed · wheelchair accessible · sound system · not air conditioned</p></div></div>
 <p>Contact the club at info@kwgranite.com or 519-742-4281 for more information.</p>`}
 function vAbout(){return sectionMenu("club")+`<h2 class="page">About Our Club</h2>
-<div class="card"><h3>A century of curling</h3><p>The KW Granite Club, at 99 Seagram Drive in Waterloo, is celebrating its 100th anniversary in the 2026–27 season. Six sheets of ice, leagues for every age and ability, a licensed lounge overlooking the ice, banquet and meeting space, and a pro shop.</p>
+<div class="card"><h3${edAttr("about:cardTitle")}>${esc(edText("about:cardTitle","A century of curling"))}</h3><p${edAttr("about:cardText")}>${esc(edText("about:cardText","The KW Granite Club, at 99 Seagram Drive in Waterloo, is celebrating its 100th anniversary in the 2026–27 season. Six sheets of ice, leagues for every age and ability, a licensed lounge overlooking the ice, banquet and meeting space, and a pro shop."))}</p>
 <p class="muted">League schedules, teams and results are in the members section after login. New curlers are welcome — start with Learn to Curl or a Saturday Nouveau league.</p>
 <div class="row"><button class="btn small narrow" onclick="go('anniversary')">100th Anniversary</button><button class="btn small sec narrow" onclick="go('board')">Board of Directors</button><button class="btn small sec narrow" onclick="go('join')">Become a Member</button></div></div>
 <div class="card"><h3>Volunteers</h3><p class="muted">${S.volunteers.length} volunteer roles filled this season (demo). The club runs on volunteers — bonspiels, youth programs, the newsletter and more.</p><button class="btn small" onclick="volunteerBox()">Volunteer</button></div>
@@ -535,12 +642,12 @@ function volunteerBox(){if(!S.loggedIn)return loginBox();modal(`<h3>Volunteer</h
 function vAnniversary(){return sectionMenu("club")+`<h2 class="page">100th Anniversary Celebration</h2>
 <p>Celebrating a century of curling on <strong>January 30, 2027</strong>. Open to members, past members, and anyone connected to the club.</p>
 <div class="grid">
-<div class="card"><h3>Morning Coffee Klatch</h3><p class="muted">8:30–11:00 am. Free coffee and treats drop-in, memorabilia exhibits, watch the bonspiel. Members are invited to lend display items — shoes, brooms, tams, kilts, sweaters, photos.</p></div>
-<div class="card"><h3>Rocks of Ages Retro Bonspiel</h3><p class="muted">Early draw 9:00 am, late draw 10:30 am. Two six-end games, lunch, prizes, after-game snacks. Open format, ages 6–96, minimum two Granite Club members per team. $180/team, $45/person.</p><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div>
-<div class="card"><h3>Children's Activities</h3><p class="muted">12:00–3:00 pm, drop-in activities for ages 5–10.</p></div>
-<div class="card"><h3>On-Ice Ceremony</h3><p class="muted">12:15–1:00 pm. Piper, brief speeches, Ice Dedication and Ceremonial Rock Throw, audible in the Viewing Lounge.</p></div>
-<div class="card"><h3>Pre-order Lunch</h3><p class="muted">11:00 am–2:00 pm. Pork sausage on a bun with sauerkraut, or tofu schnitzel on a bun; vegetable platter and assorted cupcakes. Scavenger hunt and trivia contest.</p><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div>
-<div class="card"><h3>Rockin' the 100th – Dinner &amp; Dance</h3><p class="muted">Dinner by Little Mushroom, music and dancing. Open to members, former members and guests.</p><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div></div>
+<div class="card"><h3>Morning Coffee Klatch</h3><p class="muted">${clampText("8:30–11:00 am. Free coffee and treats drop-in, memorabilia exhibits, watch the bonspiel. Members are invited to lend display items — shoes, brooms, tams, kilts, sweaters, photos.",3)}</p></div>
+<div class="card"><h3>Rocks of Ages Retro Bonspiel</h3><p class="muted">${clampText("Early draw 9:00 am, late draw 10:30 am. Two six-end games, lunch, prizes, after-game snacks. Open format, ages 6–96, minimum two Granite Club members per team. $180/team, $45/person.",3)}</p><div class="cardfoot"><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div></div>
+<div class="card"><h3>Children's Activities</h3><p class="muted">${clampText("12:00–3:00 pm, drop-in activities for ages 5–10.",3)}</p></div>
+<div class="card"><h3>On-Ice Ceremony</h3><p class="muted">${clampText("12:15–1:00 pm. Piper, brief speeches, Ice Dedication and Ceremonial Rock Throw, audible in the Viewing Lounge.",3)}</p></div>
+<div class="card"><h3>Pre-order Lunch</h3><p class="muted">${clampText("11:00 am–2:00 pm. Pork sausage on a bun with sauerkraut, or tofu schnitzel on a bun; vegetable platter and assorted cupcakes. Scavenger hunt and trivia contest.",3)}</p><div class="cardfoot"><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div></div>
+<div class="card"><h3>Rockin' the 100th – Dinner &amp; Dance</h3><p class="muted">${clampText("Dinner by Little Mushroom, music and dancing. Open to members, former members and guests.",3)}</p><div class="cardfoot"><button class="btn small" onclick="go('events')">Details &amp; Registration</button></div></div></div>
 <p class="muted">100th Anniversary commemorative pins are available, and sponsorship packages are offered at all levels — see <a href="#" onclick="go('sponsorship');return false">Sponsorship</a>.</p>`}
 function vBoard(){const exec=[["President","Avery Demo501"],["VP Admin","Brooke Demo502"],["VP Curling","Cameron Demo503"],["Treasurer","Dakota Demo504"],["Secretary","Ellis Demo505"],["Past President","Frankie Demo506"]];
  const chairs=[["House and Property","Greer Demo507"]];
@@ -589,7 +696,7 @@ function vLinks(){return sectionMenu("club")+`<h2 class="page">Links</h2>
 <div class="card"><h3>Club swag store</h3><p class="small"><a href="https://kwgranite.w2pshop.com" target="_blank" rel="noopener">kwgranite.w2pshop.com</a></p></div>
 <div class="card"><h3>Facebook</h3><p class="small"><a href="https://www.facebook.com/KWGranite" target="_blank" rel="noopener">facebook.com/KWGranite</a></p></div></div>`}
 function vProshop(){return `<h2 class="page">Pro Shop</h2>
-<p>The pro shop carries curling products from <strong>Asham, BalancePlus, Goldline and Hardline</strong> for members and non-members at member-friendly prices: shoes, grippers, brooms, broom heads, gloves, men's and women's apparel, timing devices, protective head gear, delivery devices and more. Items or sizes not on display can be ordered.</p>
+<p${edAttr("proshop:intro")}>${edHTML("proshop:intro","The pro shop carries curling products from <strong>Asham, BalancePlus, Goldline and Hardline</strong> for members and non-members at member-friendly prices: shoes, grippers, brooms, broom heads, gloves, men's and women's apparel, timing devices, protective head gear, delivery devices and more. Items or sizes not on display can be ordered.")}</p>
 <div class="grid"><div class="card"><h3>Hours &amp; payment</h3><p class="muted">Open during club hours. Cash, debit, Visa, MasterCard and member chit accepted.</p>
 <p class="muted">Questions: proshop@kwgranite.com or (519) 742-4281.</p></div>
 <div class="card"><h3>Club swag online store</h3><p class="muted">More than 40 items of club clothing and anniversary gear. Create a login and order at will.</p>
@@ -768,16 +875,16 @@ function standings(leagueId){
 }
 function vLeagues(){
  return memberMenu()+sectionMenu("curling")+`<h2 class="page">Leagues</h2><p class="muted">We offer leagues for all levels of experience and competitive interest. Team and roster counts mirror the club's real scale; all people are fictional. Schedules, teams and results are in the members section after login.</p>
- <div class="grid">${S.leagues.map(l=>{const n=S.teams.filter(t=>t.league===l.id).length;return `<div class="card"><span class="pill">${esc(l.day)} · ${esc(l.time)}</span>
- <h3 style="margin-top:8px">${esc(l.name)}</h3><p class="muted">${esc(l.desc)}</p>
- <p class="small">Convenor: ${esc(l.convenor)} (demo) · ${n?n+" teams":"jitney — teams made weekly"}${l.rostered?" · "+l.rostered+" rostered":""} · ${money(l.fee)} prize fund</p>
+ <div class="grid">${S.leagues.map(l=>{const n=S.teams.filter(t=>t.league===l.id).length;return `<div class="card"><div class="meta-fixed"><span class="pill">${esc(l.day)} · ${esc(l.time)}</span></div>
+ <h3 class="tclamp" style="margin-top:8px"${edAttr("league:"+l.id+":name")}>${esc(edText("league:"+l.id+":name",l.name))}</h3><p class="muted">${clampText(edText("league:"+l.id+":desc",l.desc),3,"league:"+l.id+":desc")}</p>
+ <div class="cardfoot"><p class="small" style="margin:0 0 8px">Convenor: ${esc(l.convenor)} (demo) · ${n?n+" teams":"jitney — teams made weekly"}${l.rostered?" · "+l.rostered+" rostered":""} · ${money(l.fee)} prize fund</p>
  <button class="btn small" onclick="go('league',{id:'${l.id}'})">View league</button>
- <button class="btn small sec" onclick="go('register',{league:'${l.id}'})">Register</button></div>`}).join("")}</div>
+ <button class="btn small sec" onclick="go('register',{league:'${l.id}'})">Register</button></div></div>`}).join("")}</div>
  <h3 class="sec">Rental leagues</h3><div class="grid">
- <div class="card"><h3>City Hall League</h3><p class="muted">Sunday 3:30–5:30 PM · fun open league</p></div>
- <div class="card"><h3>Friday Night Social League</h3><p class="muted">Fridays 4:45–6:45 PM</p></div>
- <div class="card"><h3>UW Curling League</h3><p class="muted">Sunday 6–8 PM · $95/person for 6 nights</p></div>
- <div class="card"><h3>Special Olympics</h3><p class="muted">Sunday afternoons</p></div></div>
+ <div class="card"><h3>City Hall League</h3><p class="muted">${clampText("Sunday 3:30–5:30 PM · fun open league",3)}</p></div>
+ <div class="card"><h3>Friday Night Social League</h3><p class="muted">${clampText("Fridays 4:45–6:45 PM",3)}</p></div>
+ <div class="card"><h3>UW Curling League</h3><p class="muted">${clampText("Sunday 6–8 PM · $95/person for 6 nights",3)}</p></div>
+ <div class="card"><h3>Special Olympics</h3><p class="muted">${clampText("Sunday afternoons",3)}</p></div></div>
  <p class="small"><a href="#" onclick="go('rentalleagues');return false">Rental league details</a></p>
  <h3 class="sec">Free agents — looking for a team</h3><div class="scroll"><table><tr><th>Member</th><th>League</th><th>Note</th></tr>
  ${S.freeAgents.map(f=>`<tr><td>${esc(mName(f.member))}</td><td>${esc(lName(f.league))}</td><td>${esc(f.note)}</td></tr>`).join("")}</table></div>
@@ -815,8 +922,10 @@ function vLeague(){
   <td>${S.loggedIn&&s.member===S.userId?`<button class="btn small sec" onclick="leaveSpare('${l.id}')">Remove me</button>`:""}</td></tr>`).join("")||'<tr><td colspan="4" class="muted">No spares listed.</td></tr>'}</table></div>
   ${S.loggedIn?`<button class="btn small" onclick="joinSpare('${l.id}')">Add me as a spare</button>`:`<button class="btn small" onclick="loginBox()">Log in to spare</button>`}`;}
  return memberMenu()+`<p><a href="#" onclick="go('leagues');return false">← All leagues</a></p>
- <h2 class="page">${esc(l.name)}</h2><p class="muted">${esc(l.day)} · ${esc(l.time)} · Convenor ${esc(l.convenor)} (demo) · ${money(l.fee)} prize fund · ${S.teams.filter(t=>t.league===l.id).length} teams${l.rostered?" · "+l.rostered+" rostered players":""}</p>
- <p>${esc(l.desc)}</p>
+ <h2 class="page"${edAttr("league:"+l.id+":name")}>${esc(edText("league:"+l.id+":name",l.name))}</h2>
+ <p class="muted"${edAttr("league:"+l.id+":time")}>${esc(edText("league:"+l.id+":time",l.day+" · "+l.time))}</p>
+ <p class="muted">Convenor ${esc(l.convenor)} (demo) · ${money(l.fee)} prize fund · ${S.teams.filter(t=>t.league===l.id).length} teams${l.rostered?" · "+l.rostered+" rostered players":""}</p>
+ <p${edAttr("league:"+l.id+":desc")}>${esc(edText("league:"+l.id+":desc",l.desc))}</p>
  <div class="tabs">${tabs.map(([t,label])=>`<button class="${leagueTab===t?'active':''}" onclick="leagueTab='${t}';render()">${label}</button>`).join("")}</div>${body}`;
 }
 function saveResult(gid){const g=S.games.find(x=>x.id===gid);if(!canManageLeague(g.league)){denyExport("result entry for another league");return}g.homeScore=+$("#hs-"+gid).value;g.awayScore=+$("#as-"+gid).value;
@@ -1082,12 +1191,13 @@ function seatsLeft(e){return Math.max(0,e.cap-S.registrants.filter(r=>r.event===
 function vEvents(){
  return memberMenu()+sectionMenu("events")+`<h2 class="page">Bonspiel &amp; Event Registration</h2><p class="muted">Register and pay in one flow; waitlist when full. Registered counts mirror the live site; registrants are fictional.</p>
  ${can.gm()?`<button class="btn small" onclick="eventBox()">+ New event</button>`:""}
- <div class="grid">${[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).map(e=>{const left=seatsLeft(e);return `<div class="card"><span class="pill">${eventDateLabel(e)}</span> ${left?`<span class="pill ok">${left} spots left</span>`:'<span class="pill bad">Full — waitlist</span>'}
- <h3 style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${esc(e.desc)}</p><p class="small">Ice: <strong>${allocationLabel(e)}</strong></p><p><strong>${money(e.price)}</strong> per person${e.coupon?` · coupon <code>${esc(e.coupon)}</code> saves ${e.discount}% (demo)`:""}</p>
+ <div class="grid">${[...S.events].sort((a,b)=>eventDates(a)[0].localeCompare(eventDates(b)[0])).map(e=>{const left=seatsLeft(e);return `<div class="card"><div class="meta-fixed"><span class="pill">${eventDateLabel(e)}</span> ${left?`<span class="pill ok">${left} spots left</span>`:'<span class="pill bad">Full — waitlist</span>'}</div>
+ <h3 class="tclamp" style="margin-top:8px">${esc(e.name)}</h3><p class="muted">${clampText(e.desc,4)}</p>
+ <div class="cardfoot"><p class="small" style="margin:0 0 4px">Ice: <strong>${allocationLabel(e)}</strong></p><p style="margin:0 0 8px"><strong>${money(e.price)}</strong> per person${e.coupon?` · coupon <code>${esc(e.coupon)}</code> saves ${e.discount}% (demo)`:""}</p>
  <button class="btn small" onclick="eventRegBox('${e.id}')">${left?"Register":"Join waitlist"}</button>
  ${can.gm()?`<button class="btn small sec" onclick="eventBox('${e.id}')">Edit</button>
  <button class="btn small sec" onclick="exportRegistrants('${e.id}','csv')">Registrants CSV</button>
- <button class="btn small sec" onclick="exportRegistrants('${e.id}','xlsx')">XLSX</button>`:""}</div>`}).join("")}</div>
+ <button class="btn small sec" onclick="exportRegistrants('${e.id}','xlsx')">XLSX</button>`:""}</div></div>`}).join("")}</div>
  ${can.gm()?`<h3 class="sec">Registrants</h3><div class="scroll"><table><tr><th>Event</th><th>Name</th><th>Qty</th><th>Amount</th><th>Status</th></tr>
  ${S.registrants.slice(0,100).map(r=>`<tr><td>${esc((S.events.find(e=>e.id===r.event)||{}).name||"")}</td><td>${esc(r.name)}</td><td>${r.qty}</td><td>${money(r.amount)}</td><td><span class="pill ${r.status==="Paid"?"ok":r.status==="Waitlist"?"warn":"grey"}">${esc(r.status)}</span></td></tr>`).join("")}</table></div><p class="small muted">Showing ${Math.min(100,S.registrants.length)} of ${S.registrants.length} registrants — export per event for the full list.</p>`:""}`;
 }
@@ -1264,9 +1374,69 @@ function exportAudit(fmt){if(!guardExport(can.admin(),"audit log"))return;
 const VIEWS={home:vHome,curling:vCurling,join:vJoin,rates:vRates,regpolicy:vRegPolicy,rentalleagues:vRentalLeagues,learn:vLearn,curling101:vCurling101,tips:vTips,stick:vStick,yoga:vYoga,rentals:vRentals,banquets:vBanquets,meetingrooms:vMeetingRooms,about:vAbout,anniversary:vAnniversary,board:vBoard,conduct:vConduct,newsletters:vNewsletters,sponsorship:vSponsorship,sponsors:vSponsors,links:vLinks,proshop:vProshop,contact:vContact,privacy:vPrivacy,refund:vRefund,dashboard:vDashboard,
  calendar:vCalendar,leagues:vLeagues,league:vLeague,members:vMembers,member:vMember,register:vRegister,bar:vBar,
  events:vEvents,email:vEmail,reports:vReports,admin:vAdmin,audit:vAudit,barops:vBarOps};
+
+// Inline editing (Ron, Jan 1 2027): Admin can edit page text in place, instantly;
+// Convenors can edit their own league's information the same way. Every edit — and every
+// denied attempt — is written to the audit log with old text → new text. Edits persist in
+// S.edits (an overrides map in demo state; saved state migrates, no storage-key bump).
+// Structured/money data (rates, fees, balances, scores) is NOT free-text editable — it
+// stays in its controlled flows (awaiting Ron's ruling).
+function edText(key,def){return (S.edits&&S.edits[key]!=null)?S.edits[key]:def}
+function edHTML(key,defHTML){return (S.edits&&S.edits[key]!=null)?esc(S.edits[key]):defHTML}
+const editVisible=()=>can.admin()||isConvenor();
+function canEditKey(key){
+ if(can.admin())return true;
+ if(isConvenor()){const m=/^league:([^:]+):/.exec(key);return !!(m&&myLeagues().includes(m[1]))}
+ return false;
+}
+function edAttr(key){return editVisible()?` data-edit="${key}"`:""}
+function saveEditText(key,oldText,newText){
+ if(!canEditKey(key)){audit("Denied inline edit attempt ["+key+"] ("+(S.loggedIn?S.role:"Public")+")");save();toast("That content isn't yours to edit");return false}
+ S.edits[key]=newText;
+ audit("Inline edit ["+key+"]: \u201C"+oldText+"\u201D \u2192 \u201C"+newText+"\u201D");
+ save();toast("Saved \u2713");render();return true;
+}
+function startEdit(el){
+ const key=el.getAttribute("data-edit");if(!key)return;
+ if(!canEditKey(key)){audit("Denied inline edit attempt ["+key+"] ("+(S.loggedIn?S.role:"Public")+")");save();toast("That content isn't yours to edit");return}
+ if(el.isContentEditable)return;
+ el.dataset.old=el.textContent;el.classList.add("editing","open");el.contentEditable="true";el.focus();
+ el.onblur=()=>finishEdit(el);
+ el.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();el.blur()}else if(ev.key==="Escape"){el.textContent=el.dataset.old;el.onblur=null;el.contentEditable="false";el.classList.remove("editing");render()}};
+}
+function finishEdit(el){
+ const key=el.getAttribute("data-edit");if(!key){el.contentEditable="false";return}
+ const old=el.dataset.old??"";const nw=el.textContent.trim();
+ el.onblur=null;el.contentEditable="false";el.classList.remove("editing");
+ if(nw===old.trim()){render();return}
+ saveEditText(key,old.trim(),nw);
+}
+function initEditing(){
+ // Explicitly keyed fields first (league fields for convenors, key page text for admin).
+ document.querySelectorAll("#app [data-edit]").forEach(el=>{
+  el.classList.add("editable");
+  el.addEventListener("click",ev=>{if(ev.target.closest(".morebtn"))return;startEdit(el)});
+  el.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!el.isContentEditable){ev.preventDefault();startEdit(el)}});
+ });
+ // Admin: any remaining plain page text is editable too, under auto keys per view.
+ if(can.admin()){
+  let n=0;
+  document.querySelectorAll("#app h1, #app h2, #app h3, #app h4, #app p, #app li").forEach(el=>{
+   if(el.hasAttribute("data-edit")||el.closest("table,.kpi,.cal,.daygrid,.sponsorbox,.sidenav")||el.querySelector("button,input,select,textarea,a,table"))return;
+   if(el.classList.contains("stat")||el.classList.contains("bigstat"))return;
+   const t=el.textContent.trim();if(t.length<2)return;
+   const key="auto:"+view+":"+(n++);
+   el.setAttribute("data-edit",key);el.classList.add("editable");
+   if(S.edits[key]!=null&&el.textContent!==S.edits[key])el.textContent=S.edits[key];
+   el.addEventListener("click",()=>startEdit(el));
+   el.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!el.isContentEditable){ev.preventDefault();startEdit(el)}});
+  });
+ }
+}
 function render(){
  $("#mainnav").innerHTML=navHTML();$("#userbar").innerHTML=userbarHTML();
  $("#app").innerHTML=shellHTML((VIEWS[view]||vHome)());
+ initSponsors();initEditing();
 }
 render();
 </script>
