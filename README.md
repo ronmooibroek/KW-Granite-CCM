@@ -24,7 +24,7 @@ visit `http://localhost:8000`. State persists in `localStorage`
 (`kwg-poc-v3`); **Reset demo** (footer) restores seed data.
 
 ### Board demo path (~5 minutes)
-1. **Home** — public site mirroring kwgranite.com: 100th Anniversary, December newsletter, swag store, holiday hours. The hero's right panel is a **rotating sponsor block** ("Thank you to our sponsors", one sponsor every ~4 seconds, pauses on hover/tap, static list for reduced-motion visitors) — the old rings-and-rocks graphic and the pill above the hero title are gone. Public section navigation is a **mega dropdown** (UX rebuild, Jan 1, 2027): hover/tap Curling, Club Events, Facility Rentals or Our Club in the top nav and a grouped panel opens (Curling → Join / Play / Learn); Esc or an outside click closes it; on phones the panel stacks full-width. Section pages carry no pill-group sub-nav anymore.
+1. **Home** — public site mirroring kwgranite.com: 100th Anniversary, December newsletter, swag store, holiday hours. The hero's right panel is a **rotating sponsor block** ("Thank you to our sponsors", one sponsor every ~4 seconds, pauses on hover/tap, static list for reduced-motion visitors) — the old rings-and-rocks graphic and the pill above the hero title are gone. Public section navigation is a **mega dropdown** (UX rebuild, Jan 1, 2027): hover/tap Curling, Club Events, Facility Rentals or Our Club in the top nav and a grouped panel opens (Curling → Join / Play / Learn); Esc or an outside click closes it; on desktop the panel drops from the top nav. **On phones (≤820px) the public top nav collapses behind a hamburger (☰)** in the header: tapping it opens a full-screen menu with the same grouped mega structure (Curling → Join / Play / Learn, etc.) and large tap targets; a link tap, the ✕, Esc or the hamburger again closes it. Section pages carry no pill-group sub-nav anymore.
 2. **Member Login** — pick Alex Demo1 (Admin). You land on the **Personal
    Dashboard** (structure chosen by Ron, Dec 31, 2026: Personal Dashboard in
    front, App Shell behind it): greeting + good-standing status, then personal
@@ -33,9 +33,14 @@ visit `http://localhost:8000`. State persists in `localStorage`
    sits in the **App Shell**: a fixed left sidebar (Dashboard, Ice Calendar,
    Leagues, Members, Register, Bar Account, Events, plus Email for convenors+,
    Bar Operations/Reports for GM/Admin, Admin/Audit for Admin) with the
-   current section highlighted; on narrow screens the sidebar collapses to a
-   top horizontal scroll nav. Logged-out visitors keep the classic public
-   top-nav site. Use "View as" Member/Convenor/GM/Admin to show visibility
+   current section highlighted on desktop/tablet. **On phones (≤820px) the
+   sidebar disappears and a fixed bottom tab bar takes over** — Dashboard,
+   Calendar, Leagues, Events, and **More**, which opens a sheet with the
+   remaining role-appropriate items (Members, Register, Bar Account, Email,
+   Bar Operations/Reports for GM/Admin, Admin/Audit for Admin) plus View
+   public site / Log out; the active tab follows the current view and content
+   is padded so the bar never covers it. Logged-out visitors keep the classic
+   public top-nav site (hamburger menu on phones). Use "View as" Member/Convenor/GM/Admin to show visibility
    differences.
 2b. **Inline editing** (Jan 1, 2027) — logged in as Admin (Alex Demo1), an
    "Editing: on" chip shows in the user bar: tap any page text (hero, section
@@ -85,6 +90,7 @@ Stripe checkout/refunds (no charge), email sending/opens, authentication
 all data. XLSX export is a real Office Open XML workbook generated in-browser (no library); every export offers CSV and XLSX.
 
 ## Verification
+Headless jsdom suite 275/275 (Jan 1, 2027, phone navigation): all 40 views render for public/member/convenor/GM/admin; CSS structure verified at the 820px phone breakpoint (hamburger shown, inline main nav hidden, sidebar hidden, bottom tab bar fixed when logged in, body bottom padding, ≥48px menu targets); hamburger button present with an accessible label, full-screen phone menu opens with the grouped mega structure (Join / Play / Learn), links navigate and close it, Esc and re-tap close it, logged-in menu swaps Member Login for My Club; bottom tab bar appears only when logged in, active tab follows the view (including the league→Leagues alias, More active on Bar Account), tab taps navigate; More sheet is role-correct (Member: Members/Register/Bar Account only — no Bar Operations/Reports/Admin/Audit; Convenor adds Email only; GM adds Bar Operations/Reports; Admin adds Admin/Audit Log), items navigate and close the sheet, Esc closes it; desktop sidebar still present in markup when logged in and absent logged out; regressions re-verified — sponsor block (7 sponsors), mega dropdown, Admin-only inline editing affordances, Bar Operations denial + audit for members. Real phone rendering still needs Ron's eyeball.
 Headless jsdom suite 265/265 (Jan 1, 2027, UX rebuild): all 40 views render for public/member/convenor/GM/admin; hero pill and rings-and-rocks graphic absent, sponsor block present with all 7 sponsors, rotation timer running, advancing on the real 4 s timer, pausing on hover, and a static list under reduced-motion; pill-group sub-nav absent from all section pages; mega dropdown opens with correct groups, links navigate, Esc/outside-click/toggle close it; event and league cards carry clamped titles/descriptions, "…more" expand/collapse, and buttons in a bottom-pinned footer; Admin inline edit of the hero title saves, persists across a reload, and writes an audit entry with old → new (visible in the Audit Log view); Convenor edits his own league, is denied (and audit-logged) on another league by both the save handler and a click; Members see no editing affordance and no chip; Bar Operations denial, ice-only calendar, export denial, GM exports and real XLSX all still verified.
 Headless jsdom suite 45/45 (Dec 31, 2026, dashboard + app-shell restructure): all 40 views render for public/member/convenor/GM/admin, sidebar present and navigable for every role (absent when logged out), dashboard cards verified against the logged-in member's own data (next game league/sheet from their roster, leagues listed, balance identical to the Bar page), Bar Operations/Reports denials still audit-logged, member export denial audit-logged, GM CSV/XLSX and BarOps XLSX exports download, ice-only calendar for member/convenor, facility calendar for GM. Earlier suite 28/28 (Dec 30, 2026 upgrade): exact member-type counts
 (566), exact league team/rostered counts (18 leagues, 281 teams, no member

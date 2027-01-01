@@ -87,11 +87,8 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
 .ditem:last-child{border-bottom:0}
 @media(max-width:820px){
  .shell{grid-template-columns:1fr}
- .sidenav{position:static;padding:10px}
- .sidenav .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:8px}
- .sidenav nav{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch}
- .sidenav nav button{white-space:nowrap;width:auto;min-height:40px}
- .sidenav .foot{flex-direction:row;flex-wrap:wrap;align-items:center}
+ /* Phone (Ron, Jan 1 2027): sidebar navigation is replaced by the fixed bottom tab bar. */
+ .sidenav{display:none}
 }
 
 /* UX rebuild (Ron, Jan 1 2027): card line budgets, mega dropdown, sponsor rotation, inline editing. */
@@ -134,14 +131,51 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
 .editable:hover{outline:1px dotted var(--blue);outline-offset:3px;cursor:text}
 .editable:focus{outline:1px dotted var(--blue);outline-offset:3px}
 .editable.editing{outline:2px solid var(--blue);outline-offset:2px;background:#fffbe6;cursor:text}
+
+/* Phone navigation (Ron, Jan 1 2027) — HYBRID, breakpoint 820px (same as the App Shell collapse):
+   public site collapses behind a hamburger opening a full-screen grouped (mega) menu;
+   logged-in members get a fixed bottom tab bar instead of the sidebar. */
+.hambtn{display:none;margin-left:auto;background:var(--blue);color:#fff;border:0;border-radius:10px;min-width:48px;min-height:48px;font-size:24px;line-height:1;cursor:pointer;align-items:center;justify-content:center}
+.phonemenu{position:fixed;inset:0;background:#fff;z-index:90;overflow-y:auto}
+.pm-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:3px solid var(--red);font-size:17px;color:var(--granite)}
+.pm-close{background:var(--ice2);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer;color:var(--granite)}
+.pm-body{padding:6px 16px 30px;max-width:640px;margin:auto}
+.pm-sec{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin:20px 0 4px}
+.pm-group h4{margin:10px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.pm-link{display:flex;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-weight:600;color:var(--granite2);padding:12px 6px;min-height:48px;cursor:pointer}
+.pm-link:hover{background:var(--ice2)}
+.pm-link.cur{color:var(--blue);font-weight:800}
+.pm-link.cta{color:var(--red);font-weight:800}
+#morebg{position:fixed;inset:0;background:rgba(15,25,35,.45);z-index:85}
+#moresheet{position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow-y:auto;background:#fff;z-index:86;border-radius:18px 18px 0 0;box-shadow:0 -12px 34px rgba(20,40,60,.28);padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+.ms-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 4px;font-size:16px;color:var(--granite)}
+#tabbar{display:none}
+@media(max-width:820px){
+ .hambtn{display:flex}
+ nav.main{display:none}
+ header.site .in{flex-wrap:nowrap;gap:10px}
+ .logo .name{font-size:20px}
+ .logo .tag{display:none}
+ .topstrip .in{flex-direction:column;gap:2px;align-items:flex-start;justify-content:flex-start}
+ .userbar .in{gap:8px;font-size:13px}
+ .userbar .searchbox{flex:1 1 100%!important;order:9;min-width:0!important}
+ body.tabbed{padding-bottom:72px}
+ body.tabbed #toast{bottom:88px}
+ #tabbar.on{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(20,40,60,.10);z-index:70;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ #tabbar button{flex:1;background:none;border:0;font:inherit;font-size:11px;font-weight:650;color:var(--mut);min-height:52px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+ #tabbar button .ti{font-size:20px;line-height:1}
+ #tabbar button.active{color:var(--blue);background:var(--ice2)}
+}
 </style></head><body>
 <div class="demo">DEMO — public club content and real league/member scale, with fictional people. Nothing here is connected to club systems; payments and email are mocked.</div>
 <div class="topstrip"><div class="in"><span>99 Seagram Drive, Waterloo, Ontario N2L 3B6</span><span>Office Mon–Fri 9:00 AM – 4:00 PM · (519) 742-4281</span></div></div>
 <header class="site"><div class="in">
 <div class="logo" onclick="go('home')"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#14507d"/><circle cx="50" cy="50" r="36" fill="#fff"/><circle cx="50" cy="50" r="25" fill="#c0272d"/><circle cx="50" cy="50" r="14" fill="#fff"/><circle cx="50" cy="50" r="6" fill="#f2b705"/></svg>
 <div><div class="name">KW <span>GRANITE</span> CLUB</div><div class="tag">Curling · Waterloo, Ontario · Est. 1927</div></div></div>
+<button id="hambtn" class="hambtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="togglePhoneMenu()">☰</button>
 <nav class="main" id="mainnav"></nav>
 </div><div id="megapanel" class="megapanel" hidden></div></header>
+<div id="phonemenu" class="phonemenu" hidden></div>
 <div class="userbar"><div class="in" id="userbar"></div></div>
 <main class="wrap" id="app"></main>
 <footer class="site"><div class="in">
@@ -150,6 +184,9 @@ footer.site h4{color:#fff;margin:0 0 8px}footer.site a{color:#9fc6e4}
 <div><h4>Our Club</h4><a href="#" onclick="go('about');return false">About Our Club</a><br><a href="#" onclick="go('anniversary');return false">100th Anniversary</a><br><a href="#" onclick="go('rentals');return false">Facility Rentals</a><br><a href="#" onclick="go('proshop');return false">Pro Shop</a><br><a href="#" onclick="go('contact');return false">Contact</a><br><a href="#" onclick="go('privacy');return false">Privacy Policy</a> · <a href="#" onclick="go('refund');return false">Refund Policy</a></div>
 <div><h4>Demo system</h4>CCM replacement proof of concept.<br>Real public content &amp; scale; fictional people.<br><a href="#" onclick="resetDemo();return false">Reset demo data</a></div>
 </div></footer>
+<nav id="tabbar" aria-label="Member navigation"></nav>
+<div id="morebg" hidden onclick="closeMore()"></div>
+<div id="moresheet" hidden></div>
 <div id="modal"></div><div id="toast"></div>
 <script>
 "use strict";
@@ -327,7 +364,7 @@ const myLeagueMemberIds=()=>{const ids=new Set();myLeagues().forEach(id=>leagueM
 const canSeeMember=m=>can.gm()||(S.loggedIn&&m.id===S.userId)||(isConvenor()&&myLeagueMemberIds().has(m.id));
 function denyExport(what){audit("Denied export attempt: "+what+" ("+(S.loggedIn?S.role:"Public")+")");toast("Exports are for GM/Admin, and convenors for their own league only")}
 function guardExport(ok,what){if(!ok){denyExport(what);return false}return true}
-function go(v,p){closeMega();view=v;params=p||{};render();window.scrollTo(0,0)}
+function go(v,p){closeMega();closePhoneMenu();closeMore();view=v;params=p||{};render();window.scrollTo(0,0)}
 </script>
 <script>
 function iceSVG(){return `<svg width="320" height="300" viewBox="0 0 320 300" role="img" aria-label="Curling sheet illustration">
@@ -387,6 +424,44 @@ function closeMega(){openMegaKey=null;const panel=$("#megapanel");if(panel)panel
  document.querySelectorAll("[data-mega]").forEach(b=>b.setAttribute("aria-expanded","false"))}
 document.addEventListener("click",e=>{if(openMegaKey&&!e.target.closest("header.site"))closeMega()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMega()});
+// Phone navigation (Ron, Jan 1 2027) — hybrid at the 820px breakpoint:
+// public site: hamburger → full-screen menu with the same grouped mega structure.
+// Logged-in members: fixed bottom tab bar (Dashboard, Calendar, Leagues, Events, More).
+let phoneMenuOpen=false,moreOpen=false;
+function phoneMenuHTML(){
+ let h=`<div class="pm-head"><strong>KW Granite Club</strong><button type="button" class="pm-close" aria-label="Close menu" onclick="closePhoneMenu()">✕</button></div><div class="pm-body">`;
+ h+=`<button class="pm-link ${view==='home'?'cur':''}" onclick="go('home')">Home</button>`;
+ for(const k of Object.keys(MEGA)){const sec=MEGA[k];
+  h+=`<div class="pm-sec">${esc(sec.label)}</div>`+sec.groups.map(([g,links])=>`<div class="pm-group"><h4>${esc(g)}</h4>${links.map(([v,l])=>`<button class="pm-link ${view===v?'cur':''}" onclick="go('${v}')">${esc(l)}</button>`).join("")}</div>`).join("");}
+ h+=`<button class="pm-link ${view==='proshop'?'cur':''}" onclick="go('proshop')">Pro Shop</button><div class="pm-sec">Members</div>`;
+ if(S.loggedIn)h+=`<button class="pm-link ${view==='dashboard'?'cur':''}" onclick="go('dashboard')">My Club</button>`;
+ else h+=`<button class="pm-link" onclick="closePhoneMenu();loginBox()">Member Login</button><button class="pm-link cta" onclick="go('join')">Become a Member</button>`;
+ return h+"</div>";
+}
+function openPhoneMenu(){phoneMenuOpen=true;const p=$("#phonemenu");if(!p)return;p.innerHTML=phoneMenuHTML();p.hidden=false;const b=$("#hambtn");if(b)b.setAttribute("aria-expanded","true")}
+function closePhoneMenu(){phoneMenuOpen=false;const p=$("#phonemenu");if(p)p.hidden=true;const b=$("#hambtn");if(b)b.setAttribute("aria-expanded","false")}
+function togglePhoneMenu(){phoneMenuOpen?closePhoneMenu():openPhoneMenu()}
+const TABVIEWS=["dashboard","calendar","leagues","events"];
+function moreItems(){return shellNavItems().filter(([v])=>!TABVIEWS.includes(v))}
+function tabbarHTML(){
+ const alias={league:"leagues",member:"members"};const cur=alias[view]||view;
+ const tabs=[["dashboard","⌂","Dashboard"],["calendar","▦","Calendar"],["leagues","🥌","Leagues"],["events","🎟","Events"]];
+ let h=tabs.map(([v,ic,l])=>`<button class="${cur===v?'active':''}" onclick="go('${v}')"><span class="ti">${ic}</span>${l}</button>`).join("");
+ h+=`<button class="${moreOpen||moreItems().some(([v])=>v===cur)?'active':''}" onclick="toggleMore()" aria-expanded="${moreOpen?'true':'false'}"><span class="ti">•••</span>More</button>`;
+ return h;
+}
+function renderTabbar(){const tb=$("#tabbar");if(!tb)return;
+ if(S.loggedIn){tb.classList.add("on");tb.innerHTML=tabbarHTML()}
+ else{tb.classList.remove("on");tb.innerHTML=""}}
+function openMore(){moreOpen=true;const s=$("#moresheet");if(!s)return;
+ s.innerHTML=`<div class="ms-head"><strong>More</strong><button type="button" class="pm-close" aria-label="Close" onclick="closeMore()">✕</button></div>`+
+ moreItems().map(([v,l])=>`<button class="pm-link" onclick="go('${v}')">${esc(l)}</button>`).join("")+
+ `<div class="pm-sec">Site</div><button class="pm-link" onclick="go('home')">View public site</button><button class="pm-link" onclick="logout()">Log out</button>`;
+ s.hidden=false;const bg=$("#morebg");if(bg)bg.hidden=false;renderTabbar()}
+function closeMore(){const was=moreOpen;moreOpen=false;const s=$("#moresheet");if(s)s.hidden=true;const bg=$("#morebg");if(bg)bg.hidden=true;if(was)renderTabbar()}
+function toggleMore(){moreOpen?closeMore():openMore()}
+document.addEventListener("click",e=>{if(moreOpen&&!e.target.closest("#moresheet")&&!e.target.closest("#tabbar"))closeMore()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePhoneMenu();closeMore()}});
 // Sponsor rotation (hero): one sponsor at a time, ~4s crossfade, pauses on hover/tap,
 // and does not rotate at all for visitors who prefer reduced motion.
 let spIdx=0,spTimer=null,spPaused=false;
@@ -1436,6 +1511,8 @@ function initEditing(){
 function render(){
  $("#mainnav").innerHTML=navHTML();$("#userbar").innerHTML=userbarHTML();
  $("#app").innerHTML=shellHTML((VIEWS[view]||vHome)());
+ document.body.classList.toggle("tabbed",!!S.loggedIn);
+ renderTabbar();
  initSponsors();initEditing();
 }
 render();
